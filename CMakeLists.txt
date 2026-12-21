@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.19)
 project(second-project LANGUAGES CXX)
 
 
-set(CMAKE_PREFIX_PATH "D:/QtOpen/6.12.1/mingw_64")
+#set(CMAKE_PREFIX_PATH "D:/QtOpen/6.12.1/mingw_64")
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets LinguistTools)
 
 qt_standard_project_setup()
