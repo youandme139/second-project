@@ -9,6 +9,7 @@
 #include <ctime>
 #include <cstdlib>
 #include <random>
+
 // (问ai搞出来的：用来洗牌时可以不断利用stl中的shuffle)全局/文件内准备一个随机引擎，只创建一次
 static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 //--------------------------------------
