@@ -95,32 +95,72 @@ int lastreward = -1; //记录上一次出现的奖励的下标
 //战斗日志追加
 static void addlog(const std::wstring* text) {
 /*
-  
-
+   首先判断传入的text是否合理
+   合理就尾插进logs里面
 */
+	if (text == nullptr || text->empty())return;
+	n_battle.logs.push_back(*text);
 }
 
 //从手牌中删掉第index张牌
 static void removehandcard(int index) {
 /*
-  
- 
+   先做越界保护,如果下标小于0或者超出当前手牌数量，直接return
 */
+	if (index < 0 || index >= n_battle.handcount)return;
+	//删除：把第index张牌后面的牌全部前移
+	for (int i = index;i < n_battle.handcount-1;i++) {
+		n_battle.hand[i] = n_battle.hand[i+1];
+	}
+	//更新当前手牌数量
+	n_battle.handcount--;
 }
 
 //从牌库中抽n张牌(回合结束时洗牌堆)
 static void pickcards(int n) {
 /*
-  
+  用一个for循环，每次抽牌时先判断当前手牌数量是否超出上限和牌库里面是否还有牌
 */
+	for (int i = 0; i < n; i++) {
+		// 
+		if (n_battle.handcount >= HAND_COUNT||cardsdeck.empty())break;
+		// 取牌库末尾作为牌库顶，放进手牌末尾
+		n_battle.hand[n_battle.handcount] = cardsdeck.back();
+		n_battle.handcount++;
+		cardsdeck.pop_back();
+	}
 }
 
 //重新抽三选框（注意不要重复）
 static void refreshchoices() {
 /*
-  
-
 */
+// 1. 抽商店（0~1），不和上次 lastshop 重复
+	std::uniform_int_distribution<int> shopDist(0, 1);
+	int newShop;
+	do {
+		newShop = shopDist(rng);
+	} while (newShop == lastshop);
+	n_choiceStages[0] = newShop;
+	lastshop = newShop;
+
+	// 2. 抽奖励（2~3），不和上次 lastreward 重复
+	std::uniform_int_distribution<int> rewardDist(2, 3);
+	int newReward;
+	do {
+		newReward = rewardDist(rng);
+	} while (newReward == lastreward);
+	n_choiceStages[1] = newReward;
+	lastreward = newReward;
+
+	// 3. 决定小怪 / Boss（已击败 4 个小怪后出 Boss）
+	if (n_defeated >= 4) {
+		n_choiceStages[2] = 8; // Boss 关
+	}
+	else {
+		std::uniform_int_distribution<int> monsterDist(4, 7);
+		n_choiceStages[2] = monsterDist(rng); // 小怪关
+	}
 }
 
 
