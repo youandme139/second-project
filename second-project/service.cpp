@@ -19,10 +19,10 @@ static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 
 //Character基类以及派生类里的各函数实现
 /*
-负责人：
+负责人：zjay
 
 */
-Character::Character(const std::wstring& name, int maxHp) : m_name(name),m_hp(max(1, maxHp)),m_maxHP(max(1, maxHp)),m_block(0) {}
+Character::Character(const std::wstring& name, int maxHp) : m_name(name), m_hp(std::max(1, maxHp)), m_maxHP(std::max(1, maxHp)), m_block(0) {}
 
 void Character::gainBlock(int n) {}
 
@@ -34,13 +34,13 @@ int Character::heal(int n) {}
 
 Player::Player() : Character(), m_ap(0), m_maxAP(1) {}
 
-Player::Player(const wstring& name, int maxHp, int maxAp) : Character(name, maxHp),m_ap(std::max(1, maxAp)),m_maxAP(max(1, maxAp)) {}
+Player::Player(const std::wstring& name, int maxHp, int maxAp) : Character(name, maxHp),m_ap(std::max(1, maxAp)),m_maxAP(std::max(1, maxAp)) {}
 
 void Player::addAP(int n) {}
 
 void Player::spendAP(int n) {}
 
-wstring Player::statusline(){}
+std::wstring Player::statusline(){}
 
 
 
@@ -52,12 +52,13 @@ const MoveInfo& Enemy::currentMove(){}
 
 void Enemy::advanceMove() {}
 
-wstring Enemy::statusline(){}
+std::wstring Enemy::statusline(){}
 
 
 //---------------------------------
 //静态数据表
 //---------------------------------
+//负责人：zjay
 const CLASSinfo n_classes[CLASS_COUNT] = {};
 const CARDinfo n_cards[CARD_COUNT] = {};
 const Enemyinfo n_enemies[ENEMY_COUNT] = {};
@@ -74,13 +75,13 @@ int n_classIndex = 0;//职业索引
 int n_volume = 50;   //音量默认50
 int n_defeated = 0;  //击败怪物数
 int n_choiceStages[3] = {/*写stages数组中的下标 */ }; //三选一界面（初始化）
-wstring n_messageTitle; //弹窗标题
-wstring n_messageText;  //弹窗正文
+std::wstring n_messageTitle; //弹窗标题
+std::wstring n_messageText;  //弹窗正文
 Page n_messageBack = PAGE_MENU; //此界面结束后将要返回的界面
 Battlestatus n_battle;  //战斗状态
 
-vector<int>cardsdeck; //牌库
-vector<int>discard;   //弃牌堆
+std::vector<int>cardsdeck; //牌库
+std::vector<int>discard;   //弃牌堆
 int currentstage = -1; //当前关卡
 int lastshop = -1;  //记录上一次出现的商店的下标
 int lastreward = -1; //记录上一次出现的奖励的下标
@@ -88,10 +89,13 @@ int lastreward = -1; //记录上一次出现的奖励的下标
 //----------------------------------------
 //静态函数（不用与界面建立联系的）
 //----------------------------------------
+
+
+//负责人：组长 
 //战斗日志追加
-static void addlog(const wstring* text) {
+static void addlog(const std::wstring* text) {
 /*
-  负责人：
+  
 
 */
 }
@@ -99,7 +103,7 @@ static void addlog(const wstring* text) {
 //从手牌中删掉第index张牌
 static void removehandcard(int index) {
 /*
-  负责人：
+  
  
 */
 }
@@ -107,14 +111,14 @@ static void removehandcard(int index) {
 //从牌库中抽n张牌(回合结束时洗牌堆)
 static void pickcards(int n) {
 /*
-  负责人：
+  
 */
 }
 
 //重新抽三选框（注意不要重复）
 static void refreshchoices() {
 /*
-  负责人：
+  
 
 */
 }
@@ -130,9 +134,11 @@ last：区间的结束迭代器
 g:    随机数引擎(例如：std::mt19937)
 
 */
+
+//负责人：珊瑚海
 static void startBattle(int stageindex) {
 /*
-  负责人：
+  
 
 */
 }
@@ -140,7 +146,7 @@ static void startBattle(int stageindex) {
 // 战斗结束后切页面：小怪 -> 三选框,Boss -> 通关弹窗,失败 -> 失败页
 static void finishbattle() {
 /*
-  负责人：
+  
 
 */
 }
@@ -151,11 +157,12 @@ static void finishbattle() {
 //=========================================
 
 
+//负责人：散落
 //界面流转
 //程序启动时由 main函数调用一次
 void serviceInit() {
 /*
-* 负责人：
+
 * 
  功能：
 1.用当前时间设置随机种子:std::srand(static_cast<unsigned>(std::time(nullptr)));
@@ -173,7 +180,7 @@ void serviceInit() {
 //将当前页面切换为选角页 PAGE_CLASS
 void showClassPage() {
 /*
-   负责人：
+
 
 */
 }
@@ -181,7 +188,7 @@ void showClassPage() {
 //将当前页面切换为音量页 PAGE_VOLUME
 void showVolumePage() {
 /*
-	负责人：
+
 	
 */
 }
@@ -189,7 +196,7 @@ void showVolumePage() {
 //将当前页面切换为主菜单 PAGE_MENU
 void showMenu() {
 /*
-*负责人：
+
 * 
  功能：只切换页面，不重置已击败小怪数、商店和
        奖励变体等进度
@@ -198,6 +205,8 @@ void showMenu() {
 }
 
 
+
+//负责人：科莫多俊汐
 void selectClass(int index) {
 /*
   负责人：

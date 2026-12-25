@@ -1,9 +1,9 @@
-//#include "view.h"
+#include "view.h"
 #include "service.h"
 #include <graphics.h>
 #include <windows.h>
 #include <mmsystem.h>
-//因为时间有点来不及了所以没有分view.h了，主函数先写这里面
+
 #include <algorithm>
 #include <string>
 //注:1.素材文件统一放的是当前项目下的assets文件夹中，此文件夹中创建一个card和一个page文件夹分别存放背景和卡牌
@@ -22,12 +22,13 @@ const COLORREF textshin = RGB(230, 205, 140);
 //=====================
 //页面背景和卡牌背景
 //=====================
+//负责人：珊瑚海
 const int PAGEIMAGE_COUNT = 7;
 IMAGE n_pageimage[]; //下标记得对应service里的页面数组里的下标
 
-IMAGE n_cardimage[CARD_COUNT];   //不用数组是因为只加载当前存在的手牌
+IMAGE n_cardimage[CARD_COUNT]; 
 
-const wchar_t* PAGE_FILE[PAGEIMAGE_COUNT] = {
+const wchar_t* PAGE_FILE[7] = {
 };                              //页面素材路径(记得用宽字符)
 
 const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
@@ -35,10 +36,10 @@ int n_battlemusicstate = 0;       //0:未播放  1:正在播放
 
 //====================
 //基础画图封装
+// 画图封装的作用：将文本在x,y处利用outtextxy打印，draw界面时直接调用这些封装和对应想打印的文本text即可打印
 //====================
-struct rect {
-	int x, y, w, h;
-};
+//负责人：组长,zjay
+
 
 rect makerect(int x, int y, int w, int h) {
  /*
@@ -74,7 +75,7 @@ void drawFrame(const rect& r,COLORREF color) {
 
 //解决outtextxy一次只画一行,遇到 \n 不会自动换行
 //打印单行文字
-void drawtext(int x,int y,wstring& text,int size,COLORREF color,bool bold = false){
+void drawtext(int x,int y,std::wstring& text,int size,COLORREF color,bool bold = false){
 /*
 
 
@@ -83,7 +84,7 @@ void drawtext(int x,int y,wstring& text,int size,COLORREF color,bool bold = fals
 }
 
 //打印多行文字
-void drawlines(int x,int y,wstring& text, int size,int lineHeight, COLORREF color, bool bold = false) {
+void drawlines(int x,int y,std::wstring& text, int size,int lineHeight, COLORREF color, bool bold = false) {
 /*
 
 
@@ -104,7 +105,7 @@ void drawCharacterStatus(const Character& character, int x, int y, int lineHeigh
 }
 
 //打印按钮上的文字
-void drawbutton(const rect& r,wstring& text,int size) {
+void drawbutton(const rect& r,std::wstring& text,int size) {
 /*
 
 
@@ -118,10 +119,12 @@ void drawbutton(const rect& r,wstring& text,int size) {
 //==================
 bool Loadimages() {
 /*
+负责人：散落
 
-
-
+ 逻辑：将地址以wstring变量保存后，依次利用loadimage(&(IMAGE数组),wstring变量,x坐标,y坐标,true
+       )进行加载，这样就能用IMAGE数组中的值直接putimage了
 功能：将7张背景图数组和8张卡牌图数组中写入图片地址
+注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
 */
 
 }
@@ -132,7 +135,9 @@ bool Loadimages() {
 //战斗音乐
 //===================
 
-bool startbattlemusic(wstring& path) {
+
+//负责人：科莫多俊汐
+bool startbattlemusic(std::wstring& path){
 /*
 
 功能：打开音乐，设置音量并循环播放（进入战斗时按当时的n_volume设置音乐音量）
@@ -142,7 +147,7 @@ bool startbattlemusic(wstring& path) {
 void stopbattlemusic() {
 /*
 
-功能：
+功能：停止音乐
 */
 }
 
@@ -157,6 +162,7 @@ void judgebattlemusic() {
 //=======================
 //绘制页面文字
 //=======================
+//负责人：组长,zjay
 wchar_t* stagekindname(Stagetype type) {
 /*
 
@@ -229,7 +235,7 @@ void drawpage() {
 //====================
 bool handleclick(int x, int y) {
 /*
-
+//负责人：zjay
 返回false则退出程序,其余都为true
 功能；根据当前页面n_page和鼠标坐标判断用户点
       中了哪个按钮或手牌，然后调用对应的service函数
@@ -239,20 +245,4 @@ bool handleclick(int x, int y) {
 
 
 
-int main() {
-/*大致思路：利用, initgraph, serviceinit初始化资源
-  在while循环中，先用handleclick判断是否点了退出，没点就往下走，点了直接返回
-  然后不管点到哪里，都去执行drawpage，当然这样肯定会闪烁强烈
-  所以用批量绘制去解决闪烁
 
-
-
-*/
-
-
-
-
-
-
-    return 0;
-}

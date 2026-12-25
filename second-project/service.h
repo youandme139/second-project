@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
-using namespace std;
+
 /*整个项目架构分层：
    service-----战斗规则，数据，章节流程，页面状态
       view-----加载背景，卡牌等图片，绘制界面，鼠标命中判定,通过判定调用service函数等
@@ -90,12 +90,12 @@ class Character {
 public:
     //有参构造对象
        //"wstring用来创建宽字符串对象"
-    Character(const wstring& name = L"", int maxHP);
+    Character(const std::wstring& name = L"", int maxHP = 0);
     //虚析构(防止基类指针不释放派生类对象)
     virtual ~Character() = 0;
     //---------获取信息----------
     //返回名称
-    const wstring& name() const {
+    const std::wstring& name() const {
         return m_name;
     }
     //返回当前血量
@@ -121,11 +121,11 @@ public:
 
 
     //状态显示函数（显示状态到界面）
-    virtual wstring statusline() = 0;
+    virtual std::wstring statusline() = 0;
 
 
 protected:
-    wstring m_name;
+    std::wstring m_name;
     int m_hp;
     int m_maxHP;
     int m_block;
@@ -135,7 +135,7 @@ protected:
 class Player : public Character {
 public:
     Player();
-    Player(/*引用省空间*/const wstring& name, int maxHp, int maxAP);
+    Player(/*引用省空间*/const std::wstring& name, int maxHp, int maxAP);
     int ap() {
         return m_ap;
     }
@@ -145,7 +145,7 @@ public:
     void addAP(int num);   //添加行动力
     void spendAP(int num); //扣除行动力
 
-    wstring statusline(); //状态显示函数（显示状态到界面）
+    std::wstring statusline(); //状态显示函数（显示状态到界面）
 
 private:
     int m_ap;
@@ -160,7 +160,7 @@ public:
     Enemy(const Enemyinfo& info);
     const MoveInfo& currentMove();//返回当前这一招的数据
     void advanceMove(); //敌人出完招后，切换到下一招
-    wstring statusline();//状态显示函数（显示状态到界面）
+    std::wstring statusline();//状态显示函数（显示状态到界面）
 private:
     Enemyinfo m_info;
     int m_moveindex;
@@ -174,7 +174,7 @@ struct Battlestatus {
     Enemy enemy;
     int handcount;
     int hand[HAND_COUNT];
-    vector<wstring>logs;//战斗日志管理
+    std::vector<std::wstring>logs;//战斗日志管理
 };
 
 //-----------全局变量区----------------
@@ -185,8 +185,8 @@ extern int n_classIndex;          // 当前职业：0 女骑士，1 游侠，2 �
 extern int n_volume;              // 当前音量，0 ~ 100
 extern int n_defeated;            // 已击败几个小怪
 extern int n_choiceStages[3];     // 三选框的三个关卡下标：商店、奖励、怪物/Boss
-extern wstring n_messageTitle; // 弹窗标题
-extern wstring n_messageText;  // 弹窗内容
+extern std::wstring n_messageTitle; // 弹窗标题
+extern std::wstring n_messageText;  // 弹窗内容
 extern Page n_messageBack;          // 弹窗点“确定”后回到哪一页
 extern Battlestatus n_battle;    //战斗状态
 
@@ -215,7 +215,11 @@ void dismissMessage();         // 弹窗点“确定”
 void retryBattle();            // 失败后“重新挑战”
 
 //战斗时函数
-void playCard(int handIndex);  // 打出手牌下标
-void endTurn();                // 结束回合
+void playCard(int handIndex);  //打出手牌下标
+void endTurn();                //结束回合
+
+
+
+
 
 
