@@ -24,46 +24,117 @@ static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 */
 Character::Character(const std::wstring& name, int maxHp) : m_name(name), m_hp(std::max(1, maxHp)), m_maxHP(std::max(1, maxHp)), m_block(0) {}
 
-void Character::gainBlock(int n) {}
+void Character::gainBlock(int n) {  m_block += n;}
+/ 加护盾
+    // 收到伤害先扣护盾，当护盾扣完再扣血 返回实际扣的血量
+int Character::takeDamage(int n) {  if (isDead())return 0;
+  int absorbe =0;
+  if (n > m_block)absorbe = m_block;
+  else absorbe = n;
+  m_block -= absorbe;
+  // 计算超出护盾的伤害
+  int loss = n - absorbe;
+  m_hp -= loss;
+  return loss;}  // 扣血   返回实际治疗血量
 
-int Character::takeDamage(int n) {}
 
-int Character::heal(int n) {}
+int Character::heal(int n) {  if (isDead())return 0;
+  int t = 0;
+  if (n + m_hp > m_maxHP)t= (m_maxHP - m_hp);
+  else t= n;
+  m_hp += t;
+
+  return t;}
 
 
 
-Player::Player() : Character(), m_ap(0), m_maxAP(1) {}
+Player::Player() : Character(), m_ap(0), m_maxAP(1) {}// 这俩个ap是行动力 当前行动力和最大行动力
 
 Player::Player(const std::wstring& name, int maxHp, int maxAp) : Character(name, maxHp),m_ap(std::max(1, maxAp)),m_maxAP(std::max(1, maxAp)) {}
+    // 增加行动力，不能超过玩家最大行动力的上限，当有卡牌或者祝福的效果为增加行动力时可以调用
+void Player::addAP(int n) {     int t = 0;
+     if (n + m_ap > m_maxAP)t = m_maxAP - m_ap;
+     else t = n;
+     m_ap += t;}
 
-void Player::addAP(int n) {}
+void Player::spendAP(int n) {  int t=(m_ap-n);
+  if (t < 0)m_ap = 0;
+  else m_ap -= n;
+}
+ // 玩家状态显示：职业    生命值 护盾 行动力。
+std::wstring Player::statusline(){return m_name+L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
+        + L"    护盾：" + std::to_wstring(m_block)
+        + L"\n行动力：" + std::to_wstring(m_ap) + L"/" + std::to_wstring(m_maxAP);}
 
-void Player::spendAP(int n) {}
 
-std::wstring Player::statusline(){}
-
-
-
-Enemy::Enemy():Character(), m_info{}, m_moveindex(0) {}
+   // 参数：      敌人的消息：名字 最大血量 招式数量
+   //          当前招式的下标
+Enemy::Enemy():Character((L"敌人",1), m_info{}, m_moveindex(0) {}
 
 Enemy::Enemy(const Enemyinfo& info):Character(info.name, info.maxHP), m_info(info), m_moveindex(0) {}
+ //敌人招式
+const MoveInfo& Enemy::currentMove(){ return m_info.moves[m_moveindex];}
+    //  敌人的下一招 当敌人招数用完时要把招数下标置为0
+void Enemy::advanceMove() {  if (m_info.movecount <= 0) {
+      m_moveindex = 0;
+      return;
+  }
+  m_moveindex = (m_moveindex + 1) % m_info.movecount;}
+    //敌人的状态栏 ：生命护盾和下一步该怎么做
+std::wstring Enemy::statusline(){ std::wstring text = m_name
+     + L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
+     + L"    护盾：" + std::to_wstring(m_block);
+ if (m_info.movecount > 0) {
+     const MoveInfo& next = currentMove();
+     text += L"\n下一招：" + std::wstring(next.name != nullptr ? next.name : L"无");
+     if (next.damage > 0) {
+         text += L"  伤害：" + std::to_wstring(next.damage);
+     }
+     if (next.block > 0) {
+         text += L"  护盾：" + std::to_wstring(next.block);
+     }
+ }
+ return text;
+   // 如果敌人有招式的话
 
-const MoveInfo& Enemy::currentMove(){}
 
-void Enemy::advanceMove() {}
-
-std::wstring Enemy::statusline(){}
+}
 
 
 //---------------------------------
 //静态数据表
 //---------------------------------
-//负责人：zjay
-const CLASSinfo n_classes[CLASS_COUNT] = {};
-const CARDinfo n_cards[CARD_COUNT] = {};
-const Enemyinfo n_enemies[ENEMY_COUNT] = {};
-const Stageinfo n_stages[STAGE_COUNT] = {}; //注意顺序
-const int startCards[CLASS_COUNT][HAND_INIT] = {}; //记录每个职业的初始牌组：卡牌下标(n_cards数组)
+//负责人：zjay// 职业的资料卡 有三个职业
+const CLASSinfo n_classes[CLASS_COUNT] =     L"小明羽",L"战士",L" 高生命高攻击，主要打续航和装备流",
+         30,1// 最大生命值是30，行动力是1
+},{},{},  // 剩下的俩个职业暂时先不管  };
+const CARDinfo n_cards[CARD_COUNT] = { // 一开始有三张普通卡 一个装备卡一个行动力卡
+ { L"普通攻击",     L"造成3点伤害。",     0, 3,  0, 0, 0 },
+     { L"普通攻击",     L"造成3点伤害。",    0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成3点伤害。",          0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成3点伤害。",          0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成4点伤害。",          0, 4,  0, 0, 0 },
+ { L"圆盾",     L"每回合获得 3 点护盾。",     0, 0, 3, 0, 0 },
+ { L"神圣攻击",     L"造成3点伤害，并回复等量生命。",  0, 3, 0,3, 0 },
+ { L"穿刺攻击",     L"造成8点伤害",  0, 8, 0,0, 0 },    };
+const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",16,1,{ { L"最好的朋友",0,4 }}}, // 只会防御
+  { L"巡逻兵",20,2,{ { L"呵斥",4,0 },{ L"掠夺",0,4 }}},     //造成4点伤害和获得4点生命 
+  { L"伐木工",22,2,{{L"斧攻",6,0}, {L"脚踢",6,0}}}, 
+  { L"荆棘骑士",26,3,{ { L"缠绕",7,0 },{ L"斩击",7,0 },{L"风滚草",0,7 }}},  
+  { L"墓场鬼魂",40,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,10 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
+const Stageinfo n_stages[STAGE_COUNT] = { { L"儿时秋千",L"面对的第一只敌人,先熟悉游戏玩法",STAGE_SMALL,0},
+ { L"巡逻守卫",L"巡逻兵在这里巡逻",STAGE_SMALL,1},
+ { L"旧货摊",L"未预料到的商店，或许可以补充物资",STAGE_SHOP,0},
+ { L"林间小径",L"伐木工认为你对他的劳动果实别有所图",STAGE_SMALL,2},
+ {L"古树泉眼",L"终于有一个歇脚的地方了，暂时整顿片刻",STAGE_REWARD,0},
+ { L"荆棘之地",L"你来到了荆棘骑士的领地，小心他的斩击！",STAGE_SMALL,3},
+ { L"参天枯木",L"一颗衰败的古树，古树里有会说话猫头在招呼你",STAGE_SHOP,0},
+ { L"月下祭台",L"或许是鬼魂的祭品，不过劳累的你已经顾不得什么了",STAGE_REWARD,0},
+ { L"阴森墓场",L"鬼魂拦住了你并且要你带他去找妈妈",STAGE_BOSS,0},
+            }; //注意顺序
+const int startCards[CLASS_COUNT][HAND_INIT] = {  {0,0,0,0,0,5,6,7},  // 骑士卡组
+  { 0,0,0,0,0,5,6,7 },            
+  { 0,0,0,0,0,5,6,7 },}; //记录每个职业的初始牌组：卡牌下标(n_cards数组)
 
 
 
@@ -74,7 +145,7 @@ Page n_page = PAGE_MENU; //菜单变量
 int n_classIndex = 0;//职业索引
 int n_volume = 50;   //音量默认50
 int n_defeated = 0;  //击败怪物数
-int n_choiceStages[3] = {/*写stages数组中的下标 */ }; //三选一界面（初始化）
+int n_choiceStages[3] = {/*写stages数组中的下标 */0,1,2 }; //三选一界面（初始化）
 std::wstring n_messageTitle; //弹窗标题
 std::wstring n_messageText;  //弹窗正文
 Page n_messageBack = PAGE_MENU; //此界面结束后将要返回的界面
