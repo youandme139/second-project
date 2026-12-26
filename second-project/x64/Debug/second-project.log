@@ -1,3 +1,6 @@
-﻿  service.cpp
+﻿  main.cpp
+  service.cpp
+  view.cpp
+  正在生成代码...
 D:\second-project\second-project\service.cpp(55,1): warning C4172: 返回局部变量的地址或临时 : m
   second-project.vcxproj -> D:\second-project\x64\Debug\second-project.exe

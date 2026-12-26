@@ -1,4 +1,4 @@
-
+ï»¿
 #pragma once
 #include "service.h"
 #include <graphics.h>
@@ -8,14 +8,14 @@
 #include <algorithm>
 #include <string>
 //======================
-//Ò»Ğ©ÎÄ×ÖÑÕÉ«£¨¿ÉÒÔÔÙ¸Ä£©
+//ä¸€äº›æ–‡å­—é¢œè‰²ï¼ˆå¯ä»¥å†æ”¹ï¼‰
 //======================
 extern const COLORREF text;
 extern const COLORREF textdim;
 extern const COLORREF textshin;
 
 //=====================
-//Ò³Ãæ±³¾°ºÍ¿¨ÅÆ±³¾°
+//é¡µé¢èƒŒæ™¯å’Œå¡ç‰ŒèƒŒæ™¯
 //=====================
 extern IMAGE n_pageimage[];
 
