@@ -1,4 +1,4 @@
-//--------------实现service.h函数------------------
+﻿//--------------实现service.h函数------------------
 //   1。 数据表：职业、卡牌、敌人、关卡
 //   2. 战斗：抽牌、出牌、敌人回合、胜负
 //   3. 流程：三选框、Boss 出现、失败重试、弹窗内容
@@ -25,7 +25,7 @@ static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 Character::Character(const std::wstring& name, int maxHp) : m_name(name), m_hp(std::max(1, maxHp)), m_maxHP(std::max(1, maxHp)), m_block(0) {}
 
 void Character::gainBlock(int n) {  m_block += n;}
-/ 加护盾
+// 加护盾
     // 收到伤害先扣护盾，当护盾扣完再扣血 返回实际扣的血量
 int Character::takeDamage(int n) {  if (isDead())return 0;
   int absorbe =0;
@@ -46,7 +46,7 @@ int Character::heal(int n) {  if (isDead())return 0;
 
   return t;}
 
-
+Character::~Character() = default;
 
 Player::Player() : Character(), m_ap(0), m_maxAP(1) {}// 这俩个ap是行动力 当前行动力和最大行动力
 
@@ -69,7 +69,7 @@ std::wstring Player::statusline(){return m_name+L"\n生命：" + std::to_wstring
 
    // 参数：      敌人的消息：名字 最大血量 招式数量
    //          当前招式的下标
-Enemy::Enemy():Character((L"敌人",1), m_info{}, m_moveindex(0) {}
+Enemy::Enemy() : Character(L"敌人", 1), m_info{}, m_moveindex(0) {}
 
 Enemy::Enemy(const Enemyinfo& info):Character(info.name, info.maxHP), m_info(info), m_moveindex(0) {}
  //敌人招式
@@ -104,10 +104,13 @@ std::wstring Enemy::statusline(){ std::wstring text = m_name
 //---------------------------------
 //静态数据表
 //---------------------------------
-//负责人：zjay// 职业的资料卡 有三个职业
-const CLASSinfo n_classes[CLASS_COUNT] =     L"小明羽",L"战士",L" 高生命高攻击，主要打续航和装备流",
-         30,1// 最大生命值是30，行动力是1
-},{},{},  // 剩下的俩个职业暂时先不管  };
+//负责人：zjay
+// 职业的资料卡，有三个职业
+const CLASSinfo n_classes[CLASS_COUNT] = {
+    { L"小明羽", L"战士", L"高生命高攻击，主要打续航和装备流", 30, 1 }, // 最大生命值 30，行动力 1
+    {}, // 第二个职业暂未填写
+    {}, // 第三个职业暂未填写
+};
 const CARDinfo n_cards[CARD_COUNT] = { // 一开始有三张普通卡 一个装备卡一个行动力卡
  { L"普通攻击",     L"造成3点伤害。",     0, 3,  0, 0, 0 },
      { L"普通攻击",     L"造成3点伤害。",    0, 3,  0, 0, 0 },
@@ -130,7 +133,7 @@ const Stageinfo n_stages[STAGE_COUNT] = { { L"儿时秋千",L"面对的第一只
  { L"荆棘之地",L"你来到了荆棘骑士的领地，小心他的斩击！",STAGE_SMALL,3},
  { L"参天枯木",L"一颗衰败的古树，古树里有会说话猫头在招呼你",STAGE_SHOP,0},
  { L"月下祭台",L"或许是鬼魂的祭品，不过劳累的你已经顾不得什么了",STAGE_REWARD,0},
- { L"阴森墓场",L"鬼魂拦住了你并且要你带他去找妈妈",STAGE_BOSS,0},
+ { L"阴森墓场",L"鬼魂拦住了你并且要你带他去找妈妈",STAGE_BOSS,4},
             }; //注意顺序
 const int startCards[CLASS_COUNT][HAND_INIT] = {  {0,0,0,0,0,5,6,7},  // 骑士卡组
   { 0,0,0,0,0,5,6,7 },            

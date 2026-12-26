@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <string>
 #include <vector>
 
@@ -44,7 +44,7 @@ struct CLASSinfo {
     const wchar_t* name;  //职业名称
     const wchar_t* tag;   //职业标签
     const wchar_t* description; //职业描述
-        int maxHP;            //最大血量
+    int maxHP;            //最大血量
     int maxAP;            //最大行动力
 };
 
@@ -196,6 +196,12 @@ extern const CLASSinfo n_classes[CLASS_COUNT];
 extern const CARDinfo n_cards[CARD_COUNT];
 extern const Enemyinfo n_enemies[ENEMY_COUNT];
 extern const Stageinfo n_stages[STAGE_COUNT];
+extern const int startCards[CLASS_COUNT][HAND_INIT]; // 每个职业的初始牌组（卡牌下标）
+extern std::vector<int> cardsdeck;                   // 牌库
+extern std::vector<int> discard;                     // 弃牌堆
+extern int currentstage;                             // 当前关卡下标
+extern int lastshop;                                 // 上一次出现的商店下标
+extern int lastreward;                               // 上一次出现的奖励下标
 
 
 //-----------主要函数声明--------------
@@ -217,9 +223,3 @@ void retryBattle();            // 失败后“重新挑战”
 //战斗时函数
 void playCard(int handIndex);  //打出手牌下标
 void endTurn();                //结束回合
-
-
-
-
-
-
