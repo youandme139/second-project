@@ -18,9 +18,18 @@
     <ClCompile Include="main.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="service.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="view.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="GameUI.h">
+    <ClInclude Include="service.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="view.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
