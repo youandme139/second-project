@@ -2,125 +2,125 @@
 #include <string>
 #include <vector>
 
-/*æ•´ä¸ªé¡¹ç›®æ¶æ„åˆ†å±‚ï¼š
-   service-----æˆ˜æ–—è§„åˆ™ï¼Œæ•°æ®ï¼Œç« èŠ‚æµç¨‹ï¼Œé¡µé¢çŠ¶æ€
-      view-----åŠ è½½èƒŒæ™¯ï¼Œå¡ç‰Œç­‰å›¾ç‰‡ï¼Œç»˜åˆ¶ç•Œé¢ï¼Œé¼ æ ‡å‘½ä¸­åˆ¤å®š,é€šè¿‡åˆ¤å®šè°ƒç”¨serviceå‡½æ•°ç­‰
-      main-----ä¸»å¾ªç¯ï¼Œé€€å‡ºç­‰
+/*Õû¸öÏîÄ¿¼Ü¹¹·Ö²ã£º
+   service-----Õ½¶·¹æÔò£¬Êı¾İ£¬ÕÂ½ÚÁ÷³Ì£¬Ò³Ãæ×´Ì¬
+      view-----¼ÓÔØ±³¾°£¬¿¨ÅÆµÈÍ¼Æ¬£¬»æÖÆ½çÃæ£¬Êó±êÃüÖĞÅĞ¶¨,Í¨¹ıÅĞ¶¨µ÷ÓÃserviceº¯ÊıµÈ
+      main-----Ö÷Ñ­»·£¬ÍË³öµÈ
  */
 
 
 
- //ä½œç”¨ï¼šå£°æ˜æ•°æ®ï¼Œæˆ˜æ–—è§„åˆ™ï¼Œç« èŠ‚æµç¨‹ï¼Œé¡µé¢çŠ¶æ€
+ //×÷ÓÃ£ºÉùÃ÷Êı¾İ£¬Õ½¶·¹æÔò£¬ÕÂ½ÚÁ÷³Ì£¬Ò³Ãæ×´Ì¬
  //--------------------service-------------------------------
- //å…¨å±€å˜é‡(inlineé˜²æ­¢é‡å¤åŒ…å«)
-inline const int CLASS_COUNT = 3; //èŒä¸šæ•°é‡ï¼ˆæš‚å®šä¸‰ä¸ªï¼‰
-inline const int CARD_COUNT = 8;  //å¡ç‰Œè®¾è®¡æ•°é‡ï¼ˆæš‚å®šå…«ä¸ªï¼‰
-inline const int ENEMY_COUNT = 5; //æ€ªç‰©æ•°é‡ï¼ˆæš‚å®š4ä¸ªå°æ€ª+1ä¸ªbossï¼‰
-inline const int HAND_COUNT = 8;  //æ‰‹ç‰Œä¸Šé™ï¼ˆæš‚å®šå…«å¼ ï¼‰
-inline const int HAND_INIT = 8;   //åˆå§‹ç‰Œç»„ï¼ˆæš‚å®šå…«å¼ ï¼‰
+ //È«¾Ö±äÁ¿(inline·ÀÖ¹ÖØ¸´°üº¬)
+inline const int CLASS_COUNT = 3; //Ö°ÒµÊıÁ¿£¨Ôİ¶¨Èı¸ö£©
+inline const int CARD_COUNT = 8;  //¿¨ÅÆÉè¼ÆÊıÁ¿£¨Ôİ¶¨°Ë¸ö£©
+inline const int ENEMY_COUNT = 5; //¹ÖÎïÊıÁ¿£¨Ôİ¶¨4¸öĞ¡¹Ö+1¸öboss£©
+inline const int HAND_COUNT = 8;  //ÊÖÅÆÉÏÏŞ£¨Ôİ¶¨°ËÕÅ£©
+inline const int HAND_INIT = 8;   //³õÊ¼ÅÆ×é£¨Ôİ¶¨°ËÕÅ£©
 inline const int STAGE_COUNT = 9;
-//æšä¸¾å½“å‰ç•Œé¢åç§°ç±»å‹ 0,1,2,3,4,5,6
+//Ã¶¾Ùµ±Ç°½çÃæÃû³ÆÀàĞÍ 0,1,2,3,4,5,6
 enum Page {
-    PAGE_MENU = 0,   //ä¸»èœå•   
-    PAGE_CLASS,      //é€‰è§’ç•Œé¢
-    PAGE_CHOICE,     //ä¸‰é€‰ä¸€ç•Œé¢
-    PAGE_BATTLE,     //æˆ˜æ–—ç•Œé¢
-    PAGE_VOLUME,     //éŸ³é‡è®¾ç½®ç•Œé¢
-    PAGE_MESSAGE,    //æˆ˜æ–—æ—¥å¿—
-    PAGE_DEFEAT      //å¤±è´¥ç•Œé¢
+    PAGE_MENU = 0,   //Ö÷²Ëµ¥   
+    PAGE_CLASS,      //Ñ¡½Ç½çÃæ
+    PAGE_CHOICE,     //ÈıÑ¡Ò»½çÃæ
+    PAGE_BATTLE,     //Õ½¶·½çÃæ
+    PAGE_VOLUME,     //ÒôÁ¿ÉèÖÃ½çÃæ
+    PAGE_MESSAGE,    //Õ½¶·ÈÕÖ¾
+    PAGE_DEFEAT      //Ê§°Ü½çÃæ
 };
 
-//æšä¸¾å…³å¡ç±»å‹ 0,1,2,3
+//Ã¶¾Ù¹Ø¿¨ÀàĞÍ 0,1,2,3
 enum Stagetype {
-    STAGE_SMALL = 0,  //å°æ€ªå…³
-    STAGE_BOSS,       //bosså…³(ç»“æŸåä¸è·³ä¸‰é€‰ä¸€ç•Œé¢è€Œæ˜¯è¿”å›ä¸»èœå•)
-    STAGE_SHOP,       //å•†åº—å…³
-    STAGE_REWARD      //å¥–åŠ±å…³(å¯ç¥ç¦orå¥–åŠ±)
+    STAGE_SMALL = 0,  //Ğ¡¹Ö¹Ø
+    STAGE_BOSS,       //boss¹Ø(½áÊøºó²»ÌøÈıÑ¡Ò»½çÃæ¶øÊÇ·µ»ØÖ÷²Ëµ¥)
+    STAGE_SHOP,       //ÉÌµê¹Ø
+    STAGE_REWARD      //½±Àø¹Ø(¿É×£¸£or½±Àø)
 };
 
-//å•ä¸ªèŒä¸šæè¿°
+//µ¥¸öÖ°ÒµÃèÊö
 struct CLASSinfo {
-    //ç”¨å®½å­—ç¬¦ä¸²ç”¨æ¥æ‰“å°ä¿¡æ¯
-    const wchar_t* name;  //èŒä¸šåç§°
-    const wchar_t* tag;   //èŒä¸šæ ‡ç­¾
-    const wchar_t* description; //èŒä¸šæè¿°
-        int maxHP;            //æœ€å¤§è¡€é‡
-    int maxAP;            //æœ€å¤§è¡ŒåŠ¨åŠ›
+    //ÓÃ¿í×Ö·û´®ÓÃÀ´´òÓ¡ĞÅÏ¢
+    const wchar_t* name;  //Ö°ÒµÃû³Æ
+    const wchar_t* tag;   //Ö°Òµ±êÇ©
+    const wchar_t* description; //Ö°ÒµÃèÊö
+    int maxHP;            //×î´óÑªÁ¿
+    int maxAP;            //×î´óĞĞ¶¯Á¦
 };
 
-//å•ä¸ªå¡ç‰Œæè¿°
+//µ¥¸ö¿¨ÅÆÃèÊö
 struct CARDinfo {
-    const wchar_t* name;       //å¡ç‰Œåç§°
-    const wchar_t* description;//å¡ç‰Œæè¿°
-    int cost;                  //èŠ±è´¹è¡ŒåŠ¨åŠ›
-    int damage;                //ä¼¤å®³
-    int block;                 //æŠ¤ç”²
-    int heal;                  //å›å¤ç”Ÿå‘½å€¼
-    int draw;                  //æ‰“å‡ºåæ˜¯å¦å¯é¢å¤–æŠ½ç‰Œ
+    const wchar_t* name;       //¿¨ÅÆÃû³Æ
+    const wchar_t* description;//¿¨ÅÆÃèÊö
+    int cost;                  //»¨·ÑĞĞ¶¯Á¦
+    int damage;                //ÉËº¦
+    int block;                 //»¤¼×
+    int heal;                  //»Ø¸´ÉúÃüÖµ
+    int draw;                  //´ò³öºóÊÇ·ñ¿É¶îÍâ³éÅÆ
 };
 
-//æ•Œæ–¹å•ä¸ªæ‹›å¼
+//µĞ·½µ¥¸öÕĞÊ½
 struct MoveInfo {
-    const wchar_t* name;      //æ‹›å¼å
-    int damage;               //é€ æˆä¼¤å®³
-    int block;                //è·å¾—æŠ¤ç”²
+    const wchar_t* name;      //ÕĞÊ½Ãû
+    int damage;               //Ôì³ÉÉËº¦
+    int block;                //»ñµÃ»¤¼×
 };
 
-//å•ä¸ªæ•Œäººè¯´æ˜
+//µ¥¸öµĞÈËËµÃ÷
 struct Enemyinfo {
-    const wchar_t* name;    //æ•Œäººåç§°
-    int maxHP;              //æœ€å¤§ç”Ÿå‘½å€¼
-    int movecount;          //å®é™…æœ‰å¤šå°‘æ‹›å¼
-    MoveInfo moves[5];      //æ‹›å¼æ•°ç»„
+    const wchar_t* name;    //µĞÈËÃû³Æ
+    int maxHP;              //×î´óÉúÃüÖµ
+    int movecount;          //Êµ¼ÊÓĞ¶àÉÙÕĞÊ½
+    MoveInfo moves[5];      //ÕĞÊ½Êı×é
 };
 
-//(ä¸‰é€‰ä¸€æ—¶ç”¨)å•ä¸ªå…³å¡ä»‹ç»
+//(ÈıÑ¡Ò»Ê±ÓÃ)µ¥¸ö¹Ø¿¨½éÉÜ
 struct Stageinfo {
     const wchar_t* name;
     const wchar_t* description;
     Stagetype type;
-    int enemyIndex;  //çœ‹è¿™æ˜¯ç¬¬å‡ å…³çš„æ€ªæ¥åˆ¤æ–­æ˜¯å¦åˆ°è¾¾bosså…³(å•†åº—ä¸å¥–åŠ±å…³ä¸ç”¨æ­¤å˜é‡ï¼ˆæ”¹ä¸º0å°±è¡Œï¼‰)
+    int enemyIndex;  //¿´ÕâÊÇµÚ¼¸¹ØµÄ¹ÖÀ´ÅĞ¶ÏÊÇ·ñµ½´ïboss¹Ø(ÉÌµêÓë½±Àø¹Ø²»ÓÃ´Ë±äÁ¿£¨¸ÄÎª0¾ÍĞĞ£©)
 };
 
 
 
 
-//ç®¡ç†æˆ˜æ–—ä¸­çš„è§’è‰²å¯¹è±¡
+//¹ÜÀíÕ½¶·ÖĞµÄ½ÇÉ«¶ÔÏó
 class Character {
 public:
-    //æœ‰å‚æ„é€ å¯¹è±¡
-       //"wstringç”¨æ¥åˆ›å»ºå®½å­—ç¬¦ä¸²å¯¹è±¡"
+    //ÓĞ²Î¹¹Ôì¶ÔÏó
+       //"wstringÓÃÀ´´´½¨¿í×Ö·û´®¶ÔÏó"
     Character(const std::wstring& name = L"", int maxHP = 0);
-    //è™šææ„(é˜²æ­¢åŸºç±»æŒ‡é’ˆä¸é‡Šæ”¾æ´¾ç”Ÿç±»å¯¹è±¡)
+    //ĞéÎö¹¹(·ÀÖ¹»ùÀàÖ¸Õë²»ÊÍ·ÅÅÉÉúÀà¶ÔÏó)
     virtual ~Character() = 0;
-    //---------è·å–ä¿¡æ¯----------
-    //è¿”å›åç§°
+    //---------»ñÈ¡ĞÅÏ¢----------
+    //·µ»ØÃû³Æ
     const std::wstring& name() const {
         return m_name;
     }
-    //è¿”å›å½“å‰è¡€é‡
+    //·µ»Øµ±Ç°ÑªÁ¿
     int hp() const {
         return m_hp;
     }
-    //è¿”å›æœ€å¤§è¡€é‡
+    //·µ»Ø×î´óÑªÁ¿
     int maxHp() const {
         return m_maxHP;
     }
-    //è¿”å›æŠ¤ç›¾è‡³
+    //·µ»Ø»¤¶ÜÖÁ
     int block() const {
         return m_block;
     }
-    //åˆ¤æ–­æ­»äº†æ²¡
+    //ÅĞ¶ÏËÀÁËÃ»
     bool isDead() const {
         return m_hp <= 0;
     }
-    //----------è·å¾—æ•ˆæœæ¥å£-------------
+    //----------»ñµÃĞ§¹û½Ó¿Ú-------------
     int heal(int num);
     void gainBlock(int num);
     int takeDamage(int num);
 
 
-    //çŠ¶æ€æ˜¾ç¤ºå‡½æ•°ï¼ˆæ˜¾ç¤ºçŠ¶æ€åˆ°ç•Œé¢ï¼‰
+    //×´Ì¬ÏÔÊ¾º¯Êı£¨ÏÔÊ¾×´Ì¬µ½½çÃæ£©
     virtual std::wstring statusline() = 0;
 
 
@@ -131,95 +131,89 @@ protected:
     int m_block;
 };
 
-//ç©å®¶ç±»(ç»§æ‰¿äºcharacteråŸºç±»)
+//Íæ¼ÒÀà(¼Ì³ĞÓÚcharacter»ùÀà)
 class Player : public Character {
 public:
     Player();
-    Player(/*å¼•ç”¨çœç©ºé—´*/const std::wstring& name, int maxHp, int maxAP);
+    Player(/*ÒıÓÃÊ¡¿Õ¼ä*/const std::wstring& name, int maxHp, int maxAP);
     int ap() {
         return m_ap;
     }
     int maxAP() const {
         return m_maxAP;
     }
-    void addAP(int num);   //æ·»åŠ è¡ŒåŠ¨åŠ›
-    void spendAP(int num); //æ‰£é™¤è¡ŒåŠ¨åŠ›
+    void addAP(int num);   //Ìí¼ÓĞĞ¶¯Á¦
+    void spendAP(int num); //¿Û³ıĞĞ¶¯Á¦
 
-    std::wstring statusline(); //çŠ¶æ€æ˜¾ç¤ºå‡½æ•°ï¼ˆæ˜¾ç¤ºçŠ¶æ€åˆ°ç•Œé¢ï¼‰
+    std::wstring statusline(); //×´Ì¬ÏÔÊ¾º¯Êı£¨ÏÔÊ¾×´Ì¬µ½½çÃæ£©
 
 private:
     int m_ap;
     int m_maxAP;
 };
 
-//æ•Œäººç±»(ç»§æ‰¿äºcharacteråŸºç±»)
+//µĞÈËÀà(¼Ì³ĞÓÚcharacter»ùÀà)
 class Enemy : public Character {
 public:
     Enemy();
-    //é¢å¤–ä¼ ä¸€ä¸ªæ•Œäººè¡¨(æˆ˜æ–—ç”¨)
+    //¶îÍâ´«Ò»¸öµĞÈË±í(Õ½¶·ÓÃ)
     Enemy(const Enemyinfo& info);
-    const MoveInfo& currentMove();//è¿”å›å½“å‰è¿™ä¸€æ‹›çš„æ•°æ®
-    void advanceMove(); //æ•Œäººå‡ºå®Œæ‹›åï¼Œåˆ‡æ¢åˆ°ä¸‹ä¸€æ‹›
-    std::wstring statusline();//çŠ¶æ€æ˜¾ç¤ºå‡½æ•°ï¼ˆæ˜¾ç¤ºçŠ¶æ€åˆ°ç•Œé¢ï¼‰
+    const MoveInfo& currentMove();//·µ»Øµ±Ç°ÕâÒ»ÕĞµÄÊı¾İ
+    void advanceMove(); //µĞÈË³öÍêÕĞºó£¬ÇĞ»»µ½ÏÂÒ»ÕĞ
+    std::wstring statusline();//×´Ì¬ÏÔÊ¾º¯Êı£¨ÏÔÊ¾×´Ì¬µ½½çÃæ£©
 private:
     Enemyinfo m_info;
     int m_moveindex;
 };
 
-//æˆ˜æ–—çŠ¶æ€ç»“æ„ä½“å®šä¹‰
+//Õ½¶·×´Ì¬½á¹¹Ìå¶¨Òå
 struct Battlestatus {
-    int result;  // 1;èƒœåˆ©  -1ï¼›å¤±è´¥  0ï¼›è¿›è¡Œä¸­
-    int turn;   //å½“å‰æˆ˜æ–—è¿›è¡Œåˆ°ç¬¬å‡ å›åˆ
+    int result;  // 1;Ê¤Àû  -1£»Ê§°Ü  0£»½øĞĞÖĞ
+    int turn;   //µ±Ç°Õ½¶·½øĞĞµ½µÚ¼¸»ØºÏ
     Player player;
     Enemy enemy;
     int handcount;
     int hand[HAND_COUNT];
-    std::vector<std::wstring>logs;//æˆ˜æ–—æ—¥å¿—ç®¡ç†
+    std::vector<std::wstring>logs;//Õ½¶·ÈÕÖ¾¹ÜÀí
 };
 
-//-----------å…¨å±€å˜é‡åŒº----------------
+//-----------È«¾Ö±äÁ¿Çø----------------
 
-//åŠ¨æ€æ•°æ®
+//¶¯Ì¬Êı¾İ
 extern Page n_page;
-extern int n_classIndex;          // å½“å‰èŒä¸šï¼š0 å¥³éª‘å£«ï¼Œ1 æ¸¸ä¾ ï¼Œ2 ä¿®å¥³
-extern int n_volume;              // å½“å‰éŸ³é‡ï¼Œ0 ~ 100
-extern int n_defeated;            // å·²å‡»è´¥å‡ ä¸ªå°æ€ª
-extern int n_choiceStages[3];     // ä¸‰é€‰æ¡†çš„ä¸‰ä¸ªå…³å¡ä¸‹æ ‡ï¼šå•†åº—ã€å¥–åŠ±ã€æ€ªç‰©/Boss
-extern std::wstring n_messageTitle; // å¼¹çª—æ ‡é¢˜
-extern std::wstring n_messageText;  // å¼¹çª—å†…å®¹
-extern Page n_messageBack;          // å¼¹çª—ç‚¹â€œç¡®å®šâ€åå›åˆ°å“ªä¸€é¡µ
-extern Battlestatus n_battle;    //æˆ˜æ–—çŠ¶æ€
+extern int n_classIndex;          // µ±Ç°Ö°Òµ£º0 Å®ÆïÊ¿£¬1 ÓÎÏÀ£¬2 ĞŞÅ®
+extern int n_volume;              // µ±Ç°ÒôÁ¿£¬0 ~ 100
+extern int n_defeated;            // ÒÑ»÷°Ü¼¸¸öĞ¡¹Ö
+extern int n_choiceStages[3];     // ÈıÑ¡¿òµÄÈı¸ö¹Ø¿¨ÏÂ±ê£ºÉÌµê¡¢½±Àø¡¢¹ÖÎï/Boss
+extern std::wstring n_messageTitle; // µ¯´°±êÌâ
+extern std::wstring n_messageText;  // µ¯´°ÄÚÈİ
+extern Page n_messageBack;          // µ¯´°µã¡°È·¶¨¡±ºó»Øµ½ÄÄÒ»Ò³
+extern Battlestatus n_battle;    //Õ½¶·×´Ì¬
 
 
-//é™æ€æ•°æ®(è¾…åŠ©view)
+//¾²Ì¬Êı¾İ(¸¨Öúview)
 extern const CLASSinfo n_classes[CLASS_COUNT];
 extern const CARDinfo n_cards[CARD_COUNT];
 extern const Enemyinfo n_enemies[ENEMY_COUNT];
 extern const Stageinfo n_stages[STAGE_COUNT];
 
 
-//-----------ä¸»è¦å‡½æ•°å£°æ˜--------------
+//-----------Ö÷Òªº¯ÊıÉùÃ÷--------------
 
-//é¡µé¢åˆ‡æ¢å‡½æ•°
-void serviceInit();            //ç¨‹åºå¯åŠ¨æ—¶è°ƒç”¨ä¸€æ¬¡,æŠŠå½“å‰é¡µè®¾ä¸º PAGE_MENUï¼›é»˜è®¤èŒä¸šè®¾ä¸ºå¥³éª‘å£«ï¼ˆindex 0ï¼‰ï¼›éŸ³é‡è®¾ä¸º 70ï¼›å‡»è´¥æ•°è®¾ä¸º 0ï¼›æ¸…ç©ºä¸Šä¸€åœºæˆ˜æ–—ã€‚
-void showClassPage();          //å±•ç¤ºè§’è‰²ç•Œé¢
-void showVolumePage();         //å±•ç¤ºéŸ³é‡ç•Œé¢
-void showMenu();               //å±•ç¤ºä¸»èœå•ç•Œé¢
-void selectClass(int index);   // é€‰ä¸­ç¬¬ index ä¸ªèŒä¸šï¼Œå›ä¸»èœå•
+//Ò³ÃæÇĞ»»º¯Êı
+void serviceInit();            //³ÌĞòÆô¶¯Ê±µ÷ÓÃÒ»´Î,°Ñµ±Ç°Ò³ÉèÎª PAGE_MENU£»Ä¬ÈÏÖ°ÒµÉèÎªÅ®ÆïÊ¿£¨index 0£©£»ÒôÁ¿ÉèÎª 70£»»÷°ÜÊıÉèÎª 0£»Çå¿ÕÉÏÒ»³¡Õ½¶·¡£
+void showClassPage();          //Õ¹Ê¾½ÇÉ«½çÃæ
+void showVolumePage();         //Õ¹Ê¾ÒôÁ¿½çÃæ
+void showMenu();               //Õ¹Ê¾Ö÷²Ëµ¥½çÃæ
+void selectClass(int index);   // Ñ¡ÖĞµÚ index ¸öÖ°Òµ£¬»ØÖ÷²Ëµ¥
 
-//ç« èŠ‚æµç¨‹
-void startGame();              // å¯¹åº”ä¸»èœå•çš„â€œå¼€å§‹æ¸¸æˆâ€ï¼šæ¸…ç©ºå°æ€ªè¿›åº¦ã€é‡ç½®å•†åº—å’Œå¥–åŠ±å˜ä½“ï¼Œé‡æ–°æŠ½å–ä¸‰å¼ å…³å¡å¡ï¼Œç„¶ååˆ‡æ¢åˆ°ä¸‰é€‰æ¡†
-void changeVolume(int d);  // æŠŠéŸ³é‡å¢åŠ d,ç„¶åé™åˆ¶åœ¨ 0 åˆ° 100,View ä¼ å…¥ +5 æˆ– -5
-void chooseStage(int index);   // ä¸‰é€‰æ¡†ç‚¹å‡»ç¬¬ index å¼ å¡
-void dismissMessage();         // å¼¹çª—ç‚¹â€œç¡®å®šâ€
-void retryBattle();            // å¤±è´¥åâ€œé‡æ–°æŒ‘æˆ˜â€
+//ÕÂ½ÚÁ÷³Ì
+void startGame();              // ¶ÔÓ¦Ö÷²Ëµ¥µÄ¡°¿ªÊ¼ÓÎÏ·¡±£ºÇå¿ÕĞ¡¹Ö½ø¶È¡¢ÖØÖÃÉÌµêºÍ½±Àø±äÌå£¬ÖØĞÂ³éÈ¡ÈıÕÅ¹Ø¿¨¿¨£¬È»ºóÇĞ»»µ½ÈıÑ¡¿ò
+void changeVolume(int d);  // °ÑÒôÁ¿Ôö¼Ód,È»ºóÏŞÖÆÔÚ 0 µ½ 100,View ´«Èë +5 »ò -5
+void chooseStage(int index);   // ÈıÑ¡¿òµã»÷µÚ index ÕÅ¿¨
+void dismissMessage();         // µ¯´°µã¡°È·¶¨¡±
+void retryBattle();            // Ê§°Üºó¡°ÖØĞÂÌôÕ½¡±
 
-//æˆ˜æ–—æ—¶å‡½æ•°
-void playCard(int handIndex);  //æ‰“å‡ºæ‰‹ç‰Œä¸‹æ ‡
-void endTurn();                //ç»“æŸå›åˆ
-
-
-
-
-
-
+//Õ½¶·Ê±º¯Êı
+void playCard(int handIndex);  //´ò³öÊÖÅÆÏÂ±ê
+void endTurn();                //½áÊø»ØºÏ

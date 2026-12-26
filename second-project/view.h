@@ -1,3 +1,4 @@
+
 #pragma once
 #include "service.h"
 #include <graphics.h>
@@ -7,24 +8,23 @@
 #include <algorithm>
 #include <string>
 //======================
-//ä¸€äº›æ–‡å­—é¢œè‰²ï¼ˆå¯ä»¥å†æ”¹ï¼‰
+//Ò»Ğ©ÎÄ×ÖÑÕÉ«£¨¿ÉÒÔÔÙ¸Ä£©
 //======================
-const COLORREF text;
-const COLORREF textdim;
-const COLORREF textshin;
+extern const COLORREF text;
+extern const COLORREF textdim;
+extern const COLORREF textshin;
 
 //=====================
-//é¡µé¢èƒŒæ™¯å’Œå¡ç‰ŒèƒŒæ™¯
+//Ò³Ãæ±³¾°ºÍ¿¨ÅÆ±³¾°
 //=====================
-const int PAGEIMAGE_COUNT;
-IMAGE n_pageimage[];
+extern IMAGE n_pageimage[];
 
-IMAGE n_cardimage[CARD_COUNT];
+extern IMAGE n_cardimage[CARD_COUNT];
 
-const wchar_t* PAGE_FILE[];       
+extern const wchar_t* PAGE_FILE[];
 
-const wchar_t* MUSIC_FILE;
-int n_battlemusicstate;
+extern const wchar_t* MUSIC_FILE;
+extern int n_battlemusicstate;
 struct rect {
 	int x, y, w, h;
 };
@@ -70,5 +70,4 @@ void drawdefeatpage();
 void drawpage();
 
 bool handleclick(int x, int y);
-
 
