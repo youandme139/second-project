@@ -24,50 +24,120 @@ static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 */
 Character::Character(const std::wstring& name, int maxHp) : m_name(name), m_hp(std::max(1, maxHp)), m_maxHP(std::max(1, maxHp)), m_block(0) {}
 
-void Character::gainBlock(int n) {}
+void Character::gainBlock(int n) {  m_block += n;}
+// 加护盾
+    // 收到伤害先扣护盾，当护盾扣完再扣血 返回实际扣的血量
+int Character::takeDamage(int n) {  if (isDead())return 0;
+  int absorbe =0;
+  if (n > m_block)absorbe = m_block;
+  else absorbe = n;
+  m_block -= absorbe;
+  // 计算超出护盾的伤害
+  int loss = n - absorbe;
+  m_hp -= loss;
+  return loss;}  // 扣血   返回实际治疗血量
 
-int Character::takeDamage(int n) { return 1; }
 
-int Character::heal(int n) { return 1; }
+int Character::heal(int n) {  if (isDead())return 0;
+  int t = 0;
+  if (n + m_hp > m_maxHP)t= (m_maxHP - m_hp);
+  else t= n;
+  m_hp += t;
 
-Character::~Character() {};
+  return t;}
 
-Player::Player() : Character(), m_ap(0), m_maxAP(1) {}
+Character::~Character() = default;
 
-Player::Player(const std::wstring& name, int maxHp, int maxAp) : Character(name, maxHp), m_ap(std::max(1, maxAp)), m_maxAP(std::max(1, maxAp)) {}
+Player::Player() : Character(), m_ap(0), m_maxAP(1) {}// 这俩个ap是行动力 当前行动力和最大行动力
 
-void Player::addAP(int n) {}
+Player::Player(const std::wstring& name, int maxHp, int maxAp) : Character(name, maxHp),m_ap(std::max(1, maxAp)),m_maxAP(std::max(1, maxAp)) {}
+    // 增加行动力，不能超过玩家最大行动力的上限，当有卡牌或者祝福的效果为增加行动力时可以调用
+void Player::addAP(int n) {     int t = 0;
+     if (n + m_ap > m_maxAP)t = m_maxAP - m_ap;
+     else t = n;
+     m_ap += t;}
 
-void Player::spendAP(int n) {}
-
-std::wstring Player::statusline() { 
-    std::wstring s;
-    
-    return s; 
+void Player::spendAP(int n) {  int t=(m_ap-n);
+  if (t < 0)m_ap = 0;
+  else m_ap -= n;
 }
+ // 玩家状态显示：职业    生命值 护盾 行动力。
+std::wstring Player::statusline(){return m_name+L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
+        + L"    护盾：" + std::to_wstring(m_block)
+        + L"\n行动力：" + std::to_wstring(m_ap) + L"/" + std::to_wstring(m_maxAP);}
 
 
+   // 参数：      敌人的消息：名字 最大血量 招式数量
+   //          当前招式的下标
+Enemy::Enemy() : Character(L"敌人", 1), m_info{}, m_moveindex(0) {}
 
-Enemy::Enemy() :Character(), m_info{}, m_moveindex(0) {}
+Enemy::Enemy(const Enemyinfo& info):Character(info.name, info.maxHP), m_info(info), m_moveindex(0) {}
+ //敌人招式
+const MoveInfo& Enemy::currentMove(){ return m_info.moves[m_moveindex];}
+    //  敌人的下一招 当敌人招数用完时要把招数下标置为0
+void Enemy::advanceMove() {  if (m_info.movecount <= 0) {
+      m_moveindex = 0;
+      return;
+  }
+  m_moveindex = (m_moveindex + 1) % m_info.movecount;}
+    //敌人的状态栏 ：生命护盾和下一步该怎么做
+std::wstring Enemy::statusline(){ std::wstring text = m_name
+     + L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
+     + L"    护盾：" + std::to_wstring(m_block);
+ if (m_info.movecount > 0) {
+     const MoveInfo& next = currentMove();
+     text += L"\n下一招：" + std::wstring(next.name != nullptr ? next.name : L"无");
+     if (next.damage > 0) {
+         text += L"  伤害：" + std::to_wstring(next.damage);
+     }
+     if (next.block > 0) {
+         text += L"  护盾：" + std::to_wstring(next.block);
+     }
+ }
+ return text;
+   // 如果敌人有招式的话
 
-Enemy::Enemy(const Enemyinfo& info) :Character(info.name, info.maxHP), m_info(info), m_moveindex(0) {}
 
-const MoveInfo& Enemy::currentMove() { MoveInfo m; return m; };
-
-void Enemy::advanceMove() {}
-
-std::wstring Enemy::statusline() { std::wstring s; return s; }
+}
 
 
 //---------------------------------
 //静态数据表
 //---------------------------------
 //负责人：zjay
-const CLASSinfo n_classes[CLASS_COUNT] = {};
-const CARDinfo n_cards[CARD_COUNT] = {};
-const Enemyinfo n_enemies[ENEMY_COUNT] = {};
-const Stageinfo n_stages[STAGE_COUNT] = {}; //注意顺序
-const int startCards[CLASS_COUNT][HAND_INIT] = {}; //记录每个职业的初始牌组：卡牌下标(n_cards数组)
+// 职业的资料卡，有三个职业
+const CLASSinfo n_classes[CLASS_COUNT] = {
+    { L"小明羽", L"战士", L"高生命高攻击，主要打续航和装备流", 30, 1 }, // 最大生命值 30，行动力 1
+    {}, // 第二个职业暂未填写
+    {}, // 第三个职业暂未填写
+};
+const CARDinfo n_cards[CARD_COUNT] = { // 一开始有三张普通卡 一个装备卡一个行动力卡
+ { L"普通攻击",     L"造成3点伤害。",     0, 3,  0, 0, 0 },
+     { L"普通攻击",     L"造成3点伤害。",    0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成3点伤害。",          0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成3点伤害。",          0, 3,  0, 0, 0 },
+ { L"普通攻击",     L"造成4点伤害。",          0, 4,  0, 0, 0 },
+ { L"圆盾",     L"每回合获得 3 点护盾。",     0, 0, 3, 0, 0 },
+ { L"神圣攻击",     L"造成3点伤害，并回复等量生命。",  0, 3, 0,3, 0 },
+ { L"穿刺攻击",     L"造成8点伤害",  0, 8, 0,0, 0 },    };
+const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",16,1,{ { L"最好的朋友",0,4 }}}, // 只会防御
+  { L"巡逻兵",20,2,{ { L"呵斥",4,0 },{ L"掠夺",0,4 }}},     //造成4点伤害和获得4点生命 
+  { L"伐木工",22,2,{{L"斧攻",6,0}, {L"脚踢",6,0}}}, 
+  { L"荆棘骑士",26,3,{ { L"缠绕",7,0 },{ L"斩击",7,0 },{L"风滚草",0,7 }}},  
+  { L"墓场鬼魂",40,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,10 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
+const Stageinfo n_stages[STAGE_COUNT] = { { L"儿时秋千",L"面对的第一只敌人,先熟悉游戏玩法",STAGE_SMALL,0},
+ { L"巡逻守卫",L"巡逻兵在这里巡逻",STAGE_SMALL,1},
+ { L"旧货摊",L"未预料到的商店，或许可以补充物资",STAGE_SHOP,0},
+ { L"林间小径",L"伐木工认为你对他的劳动果实别有所图",STAGE_SMALL,2},
+ {L"古树泉眼",L"终于有一个歇脚的地方了，暂时整顿片刻",STAGE_REWARD,0},
+ { L"荆棘之地",L"你来到了荆棘骑士的领地，小心他的斩击！",STAGE_SMALL,3},
+ { L"参天枯木",L"一颗衰败的古树，古树里有会说话猫头在招呼你",STAGE_SHOP,0},
+ { L"月下祭台",L"或许是鬼魂的祭品，不过劳累的你已经顾不得什么了",STAGE_REWARD,0},
+ { L"阴森墓场",L"鬼魂拦住了你并且要你带他去找妈妈",STAGE_BOSS,4},
+            }; //注意顺序
+const int startCards[CLASS_COUNT][HAND_INIT] = {  {0,0,0,0,0,5,6,7},  // 骑士卡组
+  { 0,0,0,0,0,5,6,7 },            
+  { 0,0,0,0,0,5,6,7 },}; //记录每个职业的初始牌组：卡牌下标(n_cards数组)
 
 
 
@@ -78,7 +148,7 @@ Page n_page = PAGE_MENU; //菜单变量
 int n_classIndex = 0;//职业索引
 int n_volume = 50;   //音量默认50
 int n_defeated = 0;  //击败怪物数
-int n_choiceStages[3] = {/*写stages数组中的下标 */ }; //三选一界面（初始化）
+int n_choiceStages[3] = {/*写stages数组中的下标 */0,1,2 }; //三选一界面（初始化）
 std::wstring n_messageTitle; //弹窗标题
 std::wstring n_messageText;  //弹窗正文
 Page n_messageBack = PAGE_MENU; //此界面结束后将要返回的界面
@@ -98,33 +168,33 @@ int lastreward = -1; //记录上一次出现的奖励的下标
 //负责人：组长 
 //战斗日志追加
 static void addlog(const std::wstring* text) {
-    /*
+/*
+  
 
-
-    */
+*/
 }
 
 //从手牌中删掉第index张牌
 static void removehandcard(int index) {
-    /*
-
-
-    */
+/*
+  
+ 
+*/
 }
 
 //从牌库中抽n张牌(回合结束时洗牌堆)
 static void pickcards(int n) {
-    /*
-
-    */
+/*
+  
+*/
 }
 
 //重新抽三选框（注意不要重复）
 static void refreshchoices() {
-    /*
+/*
+  
 
-
-    */
+*/
 }
 
 
@@ -141,18 +211,18 @@ g:    随机数引擎(例如：std::mt19937)
 
 //负责人：珊瑚海
 static void startBattle(int stageindex) {
-    /*
+/*
+  
 
-
-    */
+*/
 }
 
 // 战斗结束后切页面：小怪 -> 三选框,Boss -> 通关弹窗,失败 -> 失败页
 static void finishbattle() {
-    /*
+/*
+  
 
-
-    */
+*/
 }
 
 
@@ -165,113 +235,113 @@ static void finishbattle() {
 //界面流转
 //程序启动时由 main函数调用一次
 void serviceInit() {
-    /*
+/*
 
-    *
-     功能：
-    1.用当前时间设置随机种子:std::srand(static_cast<unsigned>(std::time(nullptr)));
-    2.初始化页面为 PAGE_MENU
-    3.职业下标设为 0（女骑士）
-    4.音量设为 50
-    5.已击败小怪数设为 0
-    6.清空战斗状态
-
-    */
+* 
+ 功能：
+1.用当前时间设置随机种子:std::srand(static_cast<unsigned>(std::time(nullptr)));
+2.初始化页面为 PAGE_MENU
+3.职业下标设为 0（女骑士）
+4.音量设为 50
+5.已击败小怪数设为 0
+6.清空战斗状态
+  
+*/
 
 
 }
 
 //将当前页面切换为选角页 PAGE_CLASS
 void showClassPage() {
-    /*
+/*
 
 
-    */
+*/
 }
 
 //将当前页面切换为音量页 PAGE_VOLUME
 void showVolumePage() {
-    /*
+/*
 
-
-    */
+	
+*/
 }
 
 //将当前页面切换为主菜单 PAGE_MENU
 void showMenu() {
-    /*
+/*
 
-    *
-     功能：只切换页面，不重置已击败小怪数、商店和
-           奖励变体等进度
+* 
+ 功能：只切换页面，不重置已击败小怪数、商店和
+       奖励变体等进度
 
-    */
+*/
 }
 
 
 
 //负责人：科莫多俊汐
 void selectClass(int index) {
-    /*
+/*
+  负责人：
 
-
-      功能：index：职业下标，范围 0～2
-            合法时保存到 n_classIndex，并返回主菜单
-            如果下标越界，则不执行任何操作
-    */
+  功能：index：职业下标，范围 0～2
+        合法时保存到 n_classIndex，并返回主菜单
+        如果下标越界，则不执行任何操作
+*/
 }
 
 void changeVolume(int d) {
-    /*
+/*
+  负责人：
 
-
-      功能：
-     1.d：音量变化量；View 传入 +5 或 -5
-     2.在现有音量上增加d，再把结果限制在 0～100
-     3.只改变内存中的 n_volume，不保存到文件
-    */
+  功能：
+ 1.d：音量变化量；View 传入 +5 或 -5
+ 2.在现有音量上增加d，再把结果限制在 0～100
+ 3.只改变内存中的 n_volume，不保存到文件
+*/
 }
 
 //章节流程
 //对应主菜单的“开始游戏”
 void startGame() {
-    /*
-      负责人：
+ /*
+   负责人：
 
-      功能：
-          1. 将 g_defeated 清零
-          2. 将 lastShop、lastReward 重置
-          3. 调用内部 refreshchoices() 重新生成三选框的三张卡
-          4. 将页面切换为 PAGE_CHOICE
-   }
-    */
+   功能：
+       1. 将 g_defeated 清零
+       2. 将 lastShop、lastReward 重置
+       3. 调用内部 refreshchoices() 重新生成三选框的三张卡
+       4. 将页面切换为 PAGE_CHOICE
+}
+ */
 }
 void chooseStage(int index) {
-    /*
+/*
+  负责人：
 
-
-      功能：
-      1.index：三选框中的卡片下标，0 = 商店，1 = 奖励，2 = 怪物/Boss；
-      2.如果下标越界，则忽略本次操作；
-      3. 如果选中的是商店或奖励：
-      4. 设置 g_messageTitle、g_messageText；
-      5. 将 g_messageBack 设为 PAGE_CHOICE；
-      6. 将页面切换为 PAGE_MESSAGE；
-      7. 如果选中的是怪物或 Boss：
-      8. 调用内部 startBattle()；
-      9. 将页面切换为 PAGE_BATTLE
-    */
+  功能：
+  1.index：三选框中的卡片下标，0 = 商店，1 = 奖励，2 = 怪物/Boss；
+  2.如果下标越界，则忽略本次操作；
+  3. 如果选中的是商店或奖励：
+  4. 设置 g_messageTitle、g_messageText；
+  5. 将 g_messageBack 设为 PAGE_CHOICE；
+  6. 将页面切换为 PAGE_MESSAGE；
+  7. 如果选中的是怪物或 Boss：
+  8. 调用内部 startBattle()；
+  9. 将页面切换为 PAGE_BATTLE
+*/
 
 }
 //对应弹窗的“确定”按钮
 void dismissMessage() {
-    /*
+/*
+负责人：
 
-
-    功能：对应弹窗的“确定”按钮
-        如果当前是商店或奖励弹窗，则回到 PAGE_CHOICE；
-        如果当前是 Boss 通关弹窗，则回到 PAGE_MENU
-    */
+功能：对应弹窗的“确定”按钮
+    如果当前是商店或奖励弹窗，则回到 PAGE_CHOICE；
+    如果当前是 Boss 通关弹窗，则回到 PAGE_MENU
+*/
 
 }
 
@@ -280,56 +350,56 @@ void dismissMessage() {
 
 //战斗操作
 void retryBattle() {
-    /*
+/*
+ 负责人：
 
-
-     功能：
-     1.对应失败页的“重新挑战”按钮
-     2.重新开始当前这一关；
-     3.将回合数重置为 1；
-     4.只有失败页会调用它
-    */
+ 功能：
+ 1.对应失败页的“重新挑战”按钮
+ 2.重新开始当前这一关；
+ 3.将回合数重置为 1；
+ 4.只有失败页会调用它
+*/
 }
 
 void playCard(int handIndex) {
-    /*
+/*
+  负责人：
 
+  功能：
+  对应点击第index张手牌,函数会处理以下情况：
+战斗已经结束（g_battle.result != 0）：直接返回；
+手牌下标越界：直接返回；
+行动力不足：直接返回；
 
-      功能：
-      对应点击第index张手牌,函数会处理以下情况：
-    战斗已经结束（g_battle.result != 0）：直接返回；
-    手牌下标越界：直接返回；
-    行动力不足：直接返回；
-
-    否则：
-    1.从手牌中移除这张牌；
-    2.扣除行动力；
-    3.结算伤害、护甲、治疗、抽牌；
-    4.把这张牌放入弃牌堆；
-    5.判断敌人是否死亡、玩家是否死亡；
-    6.调用内部 finishBattle() 切换页面；
-    */
+否则：
+1.从手牌中移除这张牌；
+2.扣除行动力；
+3.结算伤害、护甲、治疗、抽牌；
+4.把这张牌放入弃牌堆；
+5.判断敌人是否死亡、玩家是否死亡；
+6.调用内部 finishBattle() 切换页面；
+*/
 }
 
 void endTurn() {
-    /*
+/*
+  负责人：
+
+
+  功能：对应点击“结束回合”按钮
+  1.如果战斗已经结束，函数会直接返回；
+  2.敌人使用当前招式：
+  3.对玩家造成伤害；
+  4.给自己增加护甲；
+  5.如果玩家死亡，则进入失败页并返回；
+  6.敌人切换到下一招；
+  7.如果牌库为空且弃牌堆非空，则把弃牌堆洗回牌库；
+  8。回合数加 1；
+  9.恢复行动力；
+  10.抽 2 张牌
 
 
 
-      功能：对应点击“结束回合”按钮
-      1.如果战斗已经结束，函数会直接返回；
-      2.敌人使用当前招式：
-      3.对玩家造成伤害；
-      4.给自己增加护甲；
-      5.如果玩家死亡，则进入失败页并返回；
-      6.敌人切换到下一招；
-      7.如果牌库为空且弃牌堆非空，则把弃牌堆洗回牌库；
-      8。回合数加 1；
-      9.恢复行动力；
-      10.抽 2 张牌
-
-
-
-    */
+*/
 
 }
