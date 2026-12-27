@@ -173,7 +173,12 @@ void serviceInit() {
 6.清空战斗状态
   
 */
-
+    std::srand(static_cast<unsigned>(std::time(nullptr)));
+	n_page = PAGE_MENU;
+    n_classIndex = 0;
+    n_volume = 50;
+    n_defeated = 0;
+	n_battle = Battlestatus{};
 
 }
 
@@ -183,6 +188,7 @@ void showClassPage() {
 
 
 */
+    n_page = PAGE_CLASS;
 }
 
 //将当前页面切换为音量页 PAGE_VOLUME
@@ -191,6 +197,7 @@ void showVolumePage() {
 
 	
 */
+	n_page = PAGE_VOLUME;
 }
 
 //将当前页面切换为主菜单 PAGE_MENU
@@ -202,6 +209,7 @@ void showMenu() {
        奖励变体等进度
 
 */
+    n_page = PAGE_MENU;
 }
 
 
