@@ -1,1 +1,9 @@
 .vs/
+out/
+x64/
+Debug/
+debug/
+*.pdb
+*.obj
+*.tlog
+*.ilk

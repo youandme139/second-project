@@ -9,22 +9,20 @@
 //======================
 //一些文字颜色（可以再改）
 //======================
-const COLORREF text;
-const COLORREF textdim;
-const COLORREF textshin;
-
+extern const COLORREF text;
+extern const COLORREF textdim;
+extern const COLORREF textshin;
 //=====================
 //页面背景和卡牌背景
 //=====================
-const int PAGEIMAGE_COUNT;
-IMAGE n_pageimage[];
+extern IMAGE n_pageimage[];
 
-IMAGE n_cardimage[CARD_COUNT];
+extern IMAGE n_cardimage[CARD_COUNT];
 
-const wchar_t* PAGE_FILE[];       
+extern const wchar_t* PAGE_FILE[];
 
-const wchar_t* MUSIC_FILE;
-int n_battlemusicstate;
+extern const wchar_t* MUSIC_FILE;
+extern int n_battlemusicstate;
 struct rect {
 	int x, y, w, h;
 };
