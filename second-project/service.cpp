@@ -156,7 +156,7 @@ Battlestatus n_battle;  //战斗状态
 
 std::vector<int>cardsdeck; //牌库
 std::vector<int>discard;   //弃牌堆
-int currentstage = -1; //当前关卡
+int currentstage = -1; //当前关卡(记录当前怪物是第几关)
 int lastshop = -1;  //记录上一次出现的商店的下标
 int lastreward = -1; //记录上一次出现的奖励的下标
 
@@ -167,7 +167,7 @@ int lastreward = -1; //记录上一次出现的奖励的下标
 
 //负责人：组长 
 //战斗日志追加
-static void addlog(const std::wstring* text) {
+static void addlog(const std::wstring& text) {
 /*
   
 
@@ -211,18 +211,42 @@ g:    随机数引擎(例如：std::mt19937)
 
 //负责人：珊瑚海
 static void startBattle(int stageindex) {
-/*
-  
-
-*/
+    currentstage = stageindex;
+    n_battle = Battlestatus();
+    const CLASSinfo& cls = n_classes[n_classIndex];
+    const Stageinfo& stage = n_stages[stageindex];
+    n_battle.result = 0;
+    n_battle.turn = 1;
+    n_battle.player = Player(std::wstring(cls.name), cls.maxHP, cls.maxAP);
+    n_battle.enemy = Enemy(n_enemies[stage.enemyIndex]);
+    n_battle.handcount = 0;
+    cardsdeck.assign(startCards[n_classIndex],startCards[n_classIndex] + HAND_INIT);
+    discard.clear();
+    std::random_device rd;
+    std::mt19937 gn(rd());
+    std::shuffle(cardsdeck.begin(), cardsdeck.end(), gn);
+    pickcards(5);
+    addlog(L"战斗开始！");
+    addlog(L"第1回合开始");
+    n_page = PAGE_BATTLE;
 }
 
 // 战斗结束后切页面：小怪 -> 三选框,Boss -> 通关弹窗,失败 -> 失败页
 static void finishbattle() {
-/*
-  
+    if (n_battle.result == 0)return;
+    if (n_battle.result == -1) return;
+    const Stageinfo& stage = n_stages[currentstage];
+    if (stage.type == STAGE_BOSS) {
+        n_messageText = L"明羽最终找到了妈妈,本章通关！";
+        n_messageTitle = L"章节通关";
+        n_page = PAGE_MESSAGE;
 
-*/
+    }
+    else {
+        n_defeated++;
+        refreshchoices();
+        n_page = PAGE_CHOICE;
+    }
 }
 
 
@@ -355,7 +379,6 @@ void dismissMessage() {
 
 
 
-
 //战斗操作
 void retryBattle() {
 /*
@@ -371,7 +394,7 @@ void retryBattle() {
 
 void playCard(int handIndex) {
 /*
-  负责人：
+  
 
   功能：
   对应点击第index张手牌,函数会处理以下情况：
@@ -391,7 +414,7 @@ void playCard(int handIndex) {
 
 void endTurn() {
 /*
-  负责人：
+  
 
 
   功能：对应点击“结束回合”按钮

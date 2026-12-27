@@ -2,5 +2,5 @@
   service.cpp
   view.cpp
   正在生成代码...
-D:\second-project\second-project\service.cpp(55,1): warning C4172: 返回局部变量的地址或临时 : m
+  LINK : 没有找到 D:\second-project\x64\Debug\second-project.exe 或上一个增量链接没有生成它；正在执行完全链接
   second-project.vcxproj -> D:\second-project\x64\Debug\second-project.exe

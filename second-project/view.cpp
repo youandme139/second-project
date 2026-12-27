@@ -138,7 +138,7 @@ bool Loadimages() {
 //===================
 
 
-//负责人：科莫多俊汐
+//负责人：小卢
 bool startbattlemusic(std::wstring& path) {
     /*
 
