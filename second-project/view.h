@@ -1,4 +1,3 @@
-﻿
 #pragma once
 #include "service.h"
 #include <graphics.h>
@@ -13,7 +12,6 @@
 extern const COLORREF text;
 extern const COLORREF textdim;
 extern const COLORREF textshin;
-
 //=====================
 //页面背景和卡牌背景
 //=====================
@@ -70,4 +68,5 @@ void drawdefeatpage();
 void drawpage();
 
 bool handleclick(int x, int y);
+
 
