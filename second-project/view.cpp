@@ -279,6 +279,25 @@ void drawdefeatpage() {
     */
 }
 
+void drawEndingScreen()
+{
+        cleardevice();
+
+    
+    setbkmode(1); //透明色
+
+    // 3. 设字体：字高80、字宽自动、微软雅黑、粗体
+    settextstyle(80, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
+
+    // 4. 设置文字颜色（米白色）
+    settextcolor(RGB(239, 224, 189));
+   const wchar_t* title = L"游戏结束";
+    int x = (1800 - textwidth(title)) / 2;
+    int y = (900 - textheight(title)) / 2;
+    outtextxy(x, y, title);
+
+}
+
 void drawpage() {
     /*
 
