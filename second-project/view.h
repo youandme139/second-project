@@ -1,3 +1,4 @@
+﻿
 #pragma once
 #include "service.h"
 #include <graphics.h>
@@ -9,22 +10,21 @@
 //======================
 //一些文字颜色（可以再改）
 //======================
-const COLORREF text;
-const COLORREF textdim;
-const COLORREF textshin;
+extern const COLORREF text;
+extern const COLORREF textdim;
+extern const COLORREF textshin;
 
 //=====================
 //页面背景和卡牌背景
 //=====================
-const int PAGEIMAGE_COUNT;
-IMAGE n_pageimage[];
+extern IMAGE n_pageimage[];
 
-IMAGE n_cardimage[CARD_COUNT];
+extern IMAGE n_cardimage[CARD_COUNT];
 
-const wchar_t* PAGE_FILE[];       
+extern const wchar_t* PAGE_FILE[];
 
-const wchar_t* MUSIC_FILE;
-int n_battlemusicstate;
+extern const wchar_t* MUSIC_FILE;
+extern int n_battlemusicstate;
 struct rect {
 	int x, y, w, h;
 };
@@ -33,13 +33,13 @@ rect makerect(int x, int y, int w, int h);
 
 bool inside(const rect& r, int x, int y);
 
-void setfont(int size, bool bold = false);
+void setfont(int size, bool bold );
 
 void drawFrame(const rect& r, COLORREF color);
 
-void drawtext(int x, int y, std::wstring& text, int size, COLORREF color, bool bold = false);
+void drawtext(int x, int y, std::wstring& text, int size, COLORREF color, bool bold );
 
-void drawlines(int x, int y, std::wstring& text, int size, int lineHeight, COLORREF color, bool bold = false);
+void drawlines(int x, int y, std::wstring& text, int size, int lineHeight, COLORREF color, bool bold );
 
 void drawCharacterStatus(const Character& character, int x, int y, int lineHeight);
 
@@ -70,5 +70,4 @@ void drawdefeatpage();
 void drawpage();
 
 bool handleclick(int x, int y);
-
 
