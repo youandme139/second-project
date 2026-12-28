@@ -167,11 +167,12 @@ int lastreward = -1; //记录上一次出现的奖励的下标
 
 //负责人：组长 
 //战斗日志追加
-static void addlog(const std::wstring* text) {
+static void addlog(const std::wstring& text) {
 /*
   
-
 */
+    if (text.empty()) return;
+    n_battle.logs.push_back(text);
 }
 
 //从手牌中删掉第index张牌

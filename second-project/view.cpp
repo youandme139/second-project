@@ -23,11 +23,36 @@ const COLORREF textshin = RGB(230, 205, 140);
 //页面背景和卡牌背景
 //=====================
 //负责人：珊瑚海
-IMAGE n_pageimage[7]; //下标记得对应service里的页面数组里的下标
+IMAGE n_pageimage[22]; //下标记得对应service里的页面数组里的下标// 修改有22页
+
 
 IMAGE n_cardimage[CARD_COUNT];
+const int PAGECOUNT =22 ; //页面的数量
 
-extern const wchar_t* PAGE_FILE[7] = {
+
+extern const wchar_t* PAGE_FILE[PAGECOUNT] = {
+     L"assets/page/P1.png",    // 0  PAGE_MENU         主菜单
+    nullptr,                  // 1  PAGE_CLASS        没有图
+    L"assets/page/P2.png",    // 2  PAGE_CHOICE       三选一
+    L"assets/page/P3.png",    // 3  PAGE_BATTLE       战斗
+    L"assets/page/P9.png",    // 4  PAGE_VOLUME       音量
+    nullptr,                  // 5  PAGE_MESSAGE      没有图
+    L"assets/page/P16.png",   // 6  PAGE_DEFEAT       失败
+    L"assets/page/P4.png",    // 7  PAGE_SHOP         杂货铺
+    L"assets/page/P5.png",    // 8  PAGE_BLESSING     祝福
+    L"assets/page/P6.png",    // 9  PAGE_CHEST        宝箱
+    L"assets/page/P7.png",    // 10 PAGE_WITCH        女巫
+    L"assets/page/P10.png",   // 11 PAGE_HELP         帮助
+    L"assets/page/P11.png",   // 12 PAGE_TEAM         团队
+    L"assets/page/P12.png",   // 13 PAGE_LEVELUP      升级奖励
+    L"assets/page/P13.png",   // 14 PAGE_HEALPOOL     回血池
+    L"assets/page/P14.png",   // 15 PAGE_BANDAGE      绷带
+    L"assets/page/P15.png",   // 16 PAGE_VICTORY      战斗胜利
+    L"assets/page/P17.png",   // 17 PAGE_PANDORA      魔盒
+    L"assets/page/P18.png",   // 18 PAGE_SMITH        铁匠铺
+    L"assets/page/D1.png",    // 19 PAGE_PAUSE        暂停
+    L"assets/page/D2.png",    // 20 PAGE_EXIT_CONFIRM 退出确认
+    L"assets/page/E2.png"     // 21 PAGE_EXIT_END     退出结束
 };                              //页面素材路径(记得用宽字符)
 
 extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
@@ -128,7 +153,16 @@ bool Loadimages() {
     功能：将7张背景图数组和8张卡牌图数组中写入图片地址
     注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
     */
+    for (int i = 0; i < PAGECOUNT; ++i) {
+        if (PAGE_FILE[i] != nullptr) {
+            loadimage(&n_pageimage[i], PAGE_FILE[i], 1800, 900, true);
+        }
+    }
     return true;
+
+
+
+
 }
 
 
@@ -176,11 +210,32 @@ wchar_t* stagekindname(Stagetype type) {
     return a;
 }
 
-void drawmenu() {
-    /*
+bool imagetrue(IMAGE& img) { 
+    //     判断页面是否加载成功，成功的话宽和高都大于0
+    return img.getwidth() > 0 && img.getheight() > 0; } 
 
-    功能：画菜单界面的所有文字
-    */
+
+// 把当前是哪个页面的背景图贴出来
+ void showPrototypePage(Page page)
+{
+    int idx=(int)page;
+     if (idx >= 0 && idx < PAGECOUNT && imagetrue(n_pageimage[idx])) {
+         putimage(0, 0, &n_pageimage[idx]);
+         return;  // 加载成功就导入页面
+     } 
+     cleardevice();// 清空背景图全部变成黑色
+     setbkmode(1); // 文字背景弄成透明的
+     // 高30 自适应 粗体 
+     settextstyle(30, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
+     settextcolor(RGB(239, 224, 189));// 文字颜色 偏白色
+     outtextxy(64, 70, L"页面素材未加载");
+
+}
+
+
+
+void drawmenu() { //画菜单 贴图
+    showPrototypePage(PAGE_MENU);
 }
 
 void drawclasspage() {
@@ -231,7 +286,35 @@ void drawpage() {
     功能：先清屏,贴当前页背景图再
           根据n_page调用对应页面文字函数
     */
+    cleardevice();
+    if (n_page == PAGE_MENU) {
+        drawmenu();
+    }
+    else {
+        showPrototypePage(n_page);
+    }
 
+
+    //if (n_page == PAGE_VICTORY) {
+    //    drawEndingScreen();
+    //}
+    //else {
+    //    showPrototypePage(n_page);
+    //    switch (n_page) {
+    //    case PAGE_CHOICE: drawChoiceOverlay(); break;
+    //    case PAGE_BATTLE: drawBattleOverlay(); break;
+    //    case PAGE_SHOP: drawShopOverlay(); break;
+    //    case PAGE_BLESSING: drawBlessingOverlay(); break;
+    //    case PAGE_WITCH: drawWitchOverlay(); break;
+    //    case PAGE_SMITH: drawSmithOverlay(); break;
+    //    case PAGE_PANDORA: drawPandoraOverlay(); break;
+    //    case PAGE_HEALPOOL: drawHealPoolOverlay(); break;
+    //    case PAGE_BANDAGE: drawBandageOverlay(); break;
+    //    case PAGE_VICTORY: drawVictoryOverlay(); break;
+    //    default: break;
+    //    }
+    //}
+    FlushBatchDraw(); // 把本帧直接画到窗口的内容从 EasyX 后备缓冲提交到屏幕
 }
 
 //====================
