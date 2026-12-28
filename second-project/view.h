@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "service.h"
 #include <graphics.h>
 #include <windows.h>
@@ -12,9 +12,11 @@
 extern const COLORREF text;
 extern const COLORREF textdim;
 extern const COLORREF textshin;
+
 //=====================
 //页面背景和卡牌背景
 //=====================
+extern const int PAGEIMAGE_COUNT;
 extern IMAGE n_pageimage[];
 
 extern IMAGE n_cardimage[CARD_COUNT];
@@ -69,4 +71,6 @@ void drawpage();
 
 bool handleclick(int x, int y);
 
-
+//【新增】键盘入口：Esc 暂停/返回、Enter 确认、空格结束回合、数字键出牌/选路。
+// 返回 false 表示要 main 退出（在退出结束页 E2 触发）；返回 true 继续游戏。
+bool handleKeyDown(int keyCode);
