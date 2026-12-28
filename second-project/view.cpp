@@ -28,6 +28,28 @@ IMAGE n_pageimage[PAGE_EXIT_END + 1]; //下标记得对应service里的页面数
 IMAGE n_cardimage[CARD_COUNT];
 
 extern const wchar_t* PAGE_FILE[PAGE_EXIT_END + 1] = {
+     L"assets/page/P1.png",    // 0  PAGE_MENU         主菜单
+    nullptr,                  // 1  PAGE_CLASS        没有图
+    L"assets/page/P2.png",    // 2  PAGE_CHOICE       三选一
+    L"assets/page/P3.png",    // 3  PAGE_BATTLE       战斗
+    L"assets/page/P9.png",    // 4  PAGE_VOLUME       音量
+    nullptr,                  // 5  PAGE_MESSAGE      没有图
+    L"assets/page/P16.png",   // 6  PAGE_DEFEAT       失败
+    L"assets/page/P4.png",    // 7  PAGE_SHOP         杂货铺
+    L"assets/page/P5.png",    // 8  PAGE_BLESSING     祝福
+    L"assets/page/P6.png",    // 9  PAGE_CHEST        宝箱
+    L"assets/page/P7.png",    // 10 PAGE_WITCH        女巫
+    L"assets/page/P10.png",   // 11 PAGE_HELP         帮助
+    L"assets/page/P11.png",   // 12 PAGE_TEAM         团队
+    L"assets/page/P12.png",   // 13 PAGE_LEVELUP      升级奖励
+    L"assets/page/P13.png",   // 14 PAGE_HEALPOOL     回血池
+    L"assets/page/P14.png",   // 15 PAGE_BANDAGE      绷带
+    L"assets/page/P15.png",   // 16 PAGE_VICTORY      战斗胜利
+    L"assets/page/P17.png",   // 17 PAGE_PANDORA      魔盒
+    L"assets/page/P18.png",   // 18 PAGE_SMITH        铁匠铺
+    L"assets/page/D1.png",    // 19 PAGE_PAUSE        暂停
+    L"assets/page/D2.png",    // 20 PAGE_EXIT_CONFIRM 退出确认
+    L"assets/page/E2.png"     // 21 PAGE_EXIT_END     退出结束
 };                              //页面素材路径(记得用宽字符)
 
 extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
@@ -155,9 +177,14 @@ bool Loadimages() {
 
      逻辑：将地址以wstring变量保存后，依次利用loadimage(&(IMAGE数组),wstring变量,x坐标,y坐标,true
            )进行加载，这样就能用IMAGE数组中的值直接putimage了
-    功能：将7张背景图数组和8张卡牌图数组中写入图片地址
-    注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
+    功能：将页面背景图加载进对应的 IMAGE 数组
+    注意：PAGE_CLASS 和 PAGE_MESSAGE 没有图，PAGE_FILE 里是 nullptr，要跳过。
     */
+    for (int i = 0; i < PAGE_EXIT_END + 1; ++i) {
+        if (PAGE_FILE[i] != nullptr) {
+            loadimage(&n_pageimage[i], PAGE_FILE[i], 1800, 900, true);
+        }
+    }
     return true;
 }
 

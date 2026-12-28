@@ -172,8 +172,8 @@ static void addlog(const std::wstring& text) {
    首先判断传入的text是否合理
    合理就尾插进logs里面
 */
-	if (text == nullptr || text->empty())return;
-	n_battle.logs.push_back(*text);
+	if (text.empty())return;
+	n_battle.logs.push_back(text);
 }
 
 //从手牌中删掉第index张牌
