@@ -125,6 +125,8 @@ const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",16,1,{ { L"最好的�
   { L"伐木工",22,2,{{L"斧攻",6,0}, {L"脚踢",6,0}}}, 
   { L"荆棘骑士",26,3,{ { L"缠绕",7,0 },{ L"斩击",7,0 },{L"风滚草",0,7 }}},  
   { L"墓场鬼魂",40,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,10 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
+
+
 const Stageinfo n_stages[STAGE_COUNT] = { { L"儿时秋千",L"面对的第一只敌人,先熟悉游戏玩法",STAGE_SMALL,0},
  { L"巡逻守卫",L"巡逻兵在这里巡逻",STAGE_SMALL,1},
  { L"旧货摊",L"未预料到的商店，或许可以补充物资",STAGE_SHOP,0},
@@ -207,34 +209,57 @@ static void pickcards(int n) {
 
 //重新抽三选框（注意不要重复）
 static void refreshchoices() {
-/*
-*/
-// 1. 抽商店（0~1），不和上次 lastshop 重复
-	std::uniform_int_distribution<int> shopDist(0, 1);
-	int newShop;
-	do {
-		newShop = shopDist(rng);
-	} while (newShop == lastshop);
-	n_choiceStages[0] = newShop;
-	lastshop = newShop;
+    /*
+      三选框固定由“两个事件关 + 下一只小怪/Boss”组成。
+      事件关从所有非小怪/非 Boss 的关卡中随机选两个；
+      小怪按 n_defeated 依次推进，4 只小怪打完出 Boss。
+    */
+    std::vector<int>events;
+    std::vector<int>monsters;
+    int boss = -1;
 
-	// 2. 抽奖励（2~3），不和上次 lastreward 重复
-	std::uniform_int_distribution<int> rewardDist(2, 3);
-	int newReward;
-	do {
-		newReward = rewardDist(rng);
-	} while (newReward == lastreward);
-	n_choiceStages[1] = newReward;
-	lastreward = newReward;
 
-	// 3. 决定小怪 / Boss（已击败 4 个小怪后出 Boss）
-	if (n_defeated >= 4) {
-		n_choiceStages[2] = 8; // Boss 关
-	}
-	else {
-		std::uniform_int_distribution<int> monsterDist(4, 7);
-		n_choiceStages[2] = monsterDist(rng); // 小怪关
-	}
+    for (int i = 0;i < STAGE_COUNT;++i) {
+        if (n_stages[i].type == STAGE_SMALL) {
+            monsters.push_back(i);
+        }
+        else if (n_stages[i].type == STAGE_BOSS) {
+            boss = i;
+        }
+        else {
+            events.push_back(i);
+        }
+    }
+
+    int first = -1;
+    int second = -1;
+    if (!events.empty()) {
+        std::uniform_int_distribution<int> dist(0, static_cast<int>(events.size()) - 1);
+        first = events[dist(rng)];
+        if (events.size() > 1) {
+            do {
+                second = events[dist(rng)];
+            } while (second == first);
+        }
+        else {
+            second = first;
+        }
+    
+    
+    
+    }
+    n_choiceStages[0] = first;
+    n_choiceStages[1] = second;
+    if (n_defeated < static_cast<int>(monsters.size())) {
+        n_choiceStages[2] = monsters[n_defeated];
+    }
+    else if (boss >= 0) {
+        n_choiceStages[2] = boss;
+    }
+    else {
+        n_choiceStages[2] = 0;
+    }
+
 }
 
 
@@ -274,13 +299,16 @@ static void startBattle(int stageindex) {
 // 战斗结束后切页面：小怪 -> 三选框,Boss -> 通关弹窗,失败 -> 失败页
 static void finishbattle() {
     if (n_battle.result == 0)return;
-    if (n_battle.result == -1) return;
+    if (n_battle.result == -1) {
+        n_page = PAGE_DEFEAT;
+        return;
+    }
     const Stageinfo& stage = n_stages[currentstage];
     if (stage.type == STAGE_BOSS) {
         n_messageText = L"明羽最终找到了妈妈,本章通关！";
         n_messageTitle = L"章节通关";
         n_page = PAGE_MESSAGE;
-
+        n_messageBack = PAGE_MENU;
     }
     else {
         n_defeated++;
@@ -337,6 +365,19 @@ void showMenu() {
     n_page = PAGE_MENU;
 }
 
+void showMenu() {
+
+}
+
+void showTeamPage() {
+
+
+}
+
+void showChoicepage() {
+
+
+}
 
 
 //负责人：科莫多俊汐
@@ -401,7 +442,7 @@ void chooseStage(int index) {
   负责人：
 
   功能：
-  1.index：三选框中的卡片下标，0 = 商店，1 = 奖励，2 = 怪物/Boss；
+  1.按照stage类型选择
   2.如果下标越界，则忽略本次操作；
   3. 如果选中的是商店或奖励：
   4. 设置 g_messageTitle、g_messageText；
@@ -411,28 +452,22 @@ void chooseStage(int index) {
   8. 调用内部 startBattle()；
   9. 将页面切换为 PAGE_BATTLE
 */
-    switch (index) {
-    case 0:
-        n_messageTitle = L"商店";
-        n_messageText = L"欢迎来到商店！";
-        n_messageBack = PAGE_CHOICE;
-        n_page = PAGE_MESSAGE;
-        break;
-    case 1:
-        n_messageTitle = L"奖励";
-        n_messageText = L"请选择你的奖励！";
-        n_messageBack = PAGE_CHOICE;
-        n_page = PAGE_MESSAGE;
-        break;
-    case 2: {
-        int indexstage = n_choiceStages[index];
-        startBattle(indexstage);
-        n_page = PAGE_BATTLE;
-        break;
-    }
-    default:
-        return;
-        break;
+    int stageIndex = n_choiceStages[index];
+    const Stageinfo& st = n_stages[stageIndex];
+
+    switch (st.type) {
+    case STAGE_SHOP:      n_page = PAGE_SHOP; break;
+    case STAGE_REWARD:    n_page = PAGE_BLESSING; break;
+    case STAGE_SMITH:     n_page = PAGE_SMITH; break;
+    case STAGE_WITCH: n_page = PAGE_WITCH; break;
+    case STAGE_PANDORA:  n_page = PAGE_PANDORA; break;
+    case STAGE_HEALPOOL: n_page = PAGE_HEALPOOL; break;
+    case STAGE_BANDAGE:  n_page = PAGE_BANDAGE; break;
+    case STAGE_GIFT:     break;
+    case STAGE_SMALL:
+    case STAGE_BOSS:
+    
+    default:              startBattle(stageIndex); break;
     }
 
 }
@@ -445,15 +480,19 @@ void dismissMessage() {
     如果当前是商店或奖励弹窗，则回到 PAGE_CHOICE；
     如果当前是 Boss 通关弹窗，则回到 PAGE_MENU
 */
-    if (n_messageBack == PAGE_CHOICE) {
-        n_page = PAGE_CHOICE;
+    if (n_messageBack >= PAGE_MENU && n_messageBack < PAGE_COUNT) {
+        n_page = n_messageBack;
     }
-    else if (n_battle.result == 1 && n_stages[currentstage].type == STAGE_BOSS) {
+    else  {
         n_page = PAGE_MENU;
     }
 
 }
 
+
+void continueaftervictory() {
+
+}
 
 
 //战斗操作
@@ -509,7 +548,7 @@ void playCard(int handIndex) {
     }
     else {
         removehandcard(handIndex);
-        discard.push_back(handIndex);//放入弃牌区
+        discard.push_back(cardIndex);//放入弃牌区
 
         n_battle.player.spendAP(n_cards[cardIndex].cost);//扣除行动力
 
@@ -526,10 +565,12 @@ void playCard(int handIndex) {
             pickcards(n_cards[cardIndex].draw);//结算伤害、护甲、治疗、抽牌；
         }
         if (n_battle.enemy.isDead()) {
+            n_battle.result = 1;
             finishbattle();
             return;
         }
         if (n_battle.player.isDead()) {
+            n_battle.result = -1;
             finishbattle();
             return;//判断敌人是否死亡、玩家是否死亡；
         }
@@ -556,7 +597,7 @@ void endTurn() {
 
 
 */
-    if (n_battle.result == 1) {//如果战斗已经结束，函数会直接返回
+    if (n_battle.result != 0) {//如果战斗已经结束，函数会直接返回
         return;
     }
     MoveInfo currentMove = n_battle.enemy.currentMove();//敌人使用当前招式

@@ -18,7 +18,7 @@ inline const int CARD_COUNT = 8;  //卡牌设计数量（暂定八个）
 inline const int ENEMY_COUNT = 5; //怪物数量（暂定4个小怪+1个boss）
 inline const int HAND_COUNT = 8;  //手牌上限（暂定八张）
 inline const int HAND_INIT = 8;   //初始牌组（暂定八张）
-inline const int STAGE_COUNT = 9;
+inline const int STAGE_COUNT = 15;
 //枚举当前界面名称类型 0,1,2,3,4,5,6
 enum Page {
     PAGE_MENU = 0,   //主菜单   
@@ -26,8 +26,19 @@ enum Page {
     PAGE_CHOICE,     //三选一界面
     PAGE_BATTLE,     //战斗界面
     PAGE_VOLUME,     //音量设置界面
-    PAGE_MESSAGE,    //战斗日志
-    PAGE_DEFEAT      //失败界面
+    PAGE_MESSAGE,    //通用弹框
+    PAGE_SHOP,        //商店
+    PAGE_BLESSING,    //祝福
+    PAGE_WITCH,       //女巫
+    PAGE_SMITH,       //铁匠铺
+    PAGE_PANDORA,     //潘多拉
+    PAGE_HEALPOOL,    //回血池
+    PAGE_BANDAGE,     //绷带
+    PAGE_GIFT,        //旧木箱
+    PAGE_VICTORY,    // 如果是普通战斗胜利页
+    PAGE_TEAM,      //团队展示
+    PAGE_DEFEAT,      //失败界面
+    PAGE_COUNT       // 页面总数，放最后
 };
 
 //枚举关卡类型 0,1,2,3
@@ -35,7 +46,13 @@ enum Stagetype {
     STAGE_SMALL = 0,  //小怪关
     STAGE_BOSS,       //boss关(结束后不跳三选一界面而是返回主菜单)
     STAGE_SHOP,       //商店关
-    STAGE_REWARD      //奖励关(可祝福or奖励)
+    STAGE_REWARD,      //奖励关(可祝福or奖励)
+    STAGE_WITCH,
+    STAGE_SMITH,
+    STAGE_PANDORA,
+    STAGE_HEALPOOL,
+    STAGE_BANDAGE,
+    STAGE_GIFT,      //旧木箱
 };
 
 //单个职业描述
@@ -211,6 +228,9 @@ void serviceInit();            //程序启动时调用一次,把当前页设为 
 void showClassPage();          //展示角色界面
 void showVolumePage();         //展示音量界面
 void showMenu();               //展示主菜单界面
+//new
+void showTeampage();//展示团队页面
+void showChoicepage();//展示三选一界面
 void selectClass(int index);   // 选中第 index 个职业，回主菜单
 
 //章节流程
@@ -219,7 +239,8 @@ void changeVolume(int d);  // 把音量增加d,然后限制在 0 到 100,View �
 void chooseStage(int index);   // 三选框点击第 index 张卡
 void dismissMessage();         // 弹窗点“确定”
 void retryBattle();            // 失败后“重新挑战”
-
+//new
+void continueaftervictory(); //小怪胜利后的继续赶路
 //战斗时函数
 void playCard(int handIndex);  //打出手牌下标
 void endTurn();                //结束回合

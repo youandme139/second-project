@@ -7,6 +7,8 @@
 
 #include <algorithm>
 #include <string>
+static const wchar_t* PAGE_DIR = L"setpicture\\stages\\";
+static const wchar_t* CARD_DIR = L"setpicture\\cards\\";
 //注:1.素材文件统一放的是当前项目下的assets文件夹中，此文件夹中创建一个card和一个page文件夹分别存放背景和卡牌
 //    方便写代码的时候，可以写相对路径
 //   2.按钮背景可以直接在素材上画出来，然后后面把按钮文字的坐标对应一下就行了
@@ -23,13 +25,39 @@ const COLORREF textshin = RGB(230, 205, 140);
 //页面背景和卡牌背景
 //=====================
 //负责人：珊瑚海
-IMAGE n_pageimage[7]; //下标记得对应service里的页面数组里的下标
+IMAGE n_pageimage[PAGE_COUNT]; //下标记得对应service里的页面数组里的下标
 
 IMAGE n_cardimage[CARD_COUNT];
 
-extern const wchar_t* PAGE_FILE[9] = {
-    L"second-project\\setpicture\\stages\\"
-};                              //页面素材路径(记得用宽字符)
+static const wchar_t* CARD_FILES[CARD_COUNT] = {
+    L"card0.png",   // 0 普通攻击/刺伤
+    L"card1.png",   // 1 圆盾
+    L"card2.png",   // 2 神圣攻击
+    L"card3.png",   // 3 穿刺攻击
+    L"card4.png",   // 4
+    L"card5.png",   // 5
+    L"card6.png",   // 6 
+    L"card7.png",   // 7
+};
+const wchar_t* PAGE_FILE[PAGE_COUNT] = {
+L"menu.png",
+L"class.png",
+L"choice.png",   //三选一界面
+L"battle.png" ,  //战斗界面
+L"volume.png" , //音量设置界面
+L"message.png",  //战斗日志
+L"shop.png",
+L"blessing.png",
+L"witch.png",
+L"smith.png",
+L"pandora.png",
+L"healpool.png",
+L"bandage.png",
+ L"gift.png",  
+L"win.png",  // 如果是普通战斗胜利页
+L"team.png",
+L"defeat.png"
+};                        //页面素材路径(记得用宽字符)
 
 extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
 int n_battlemusicstate = 0;       //0:未播放  1:正在播放
@@ -57,7 +85,7 @@ bool inside(const rect& r, int x,int y) {
 	return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 }
 
-void setfont(int size, bool bold =false) {
+void setfont(int size, bool bold) {
 /*
 功能：设置字号与粗细：封装settextstyle，统一文字样式
 */
@@ -83,7 +111,7 @@ void drawFrame(const rect& r,COLORREF color) {
 
 //解决outtextxy一次只画一行,遇到 \n 不会自动换行
 //打印单行文字
-void drawtext(int x,int y,std::wstring& text,int size,COLORREF color,bool bold = false){
+void drawtext(int x,int y,std::wstring& text,int size,COLORREF color,bool bold){
 /*
 功能：画单行文字(先设置字体和颜色，再计算)
 */
@@ -93,7 +121,7 @@ void drawtext(int x,int y,std::wstring& text,int size,COLORREF color,bool bold =
 }
 
 //打印多行文字
-void drawlines(int x,int y,std::wstring& text, int size,int lineHeight, COLORREF color, bool bold = false) {
+void drawlines(int x,int y,std::wstring& text, int size,int lineHeight, COLORREF color, bool bold) {
 /*
 功能：画多行文字
 */
@@ -200,21 +228,34 @@ void judgebattlemusic() {
 wchar_t* stagekindname(Stagetype type) {
     static wchar_t smallname[] = L"小怪";
     static wchar_t shopname[] = L"商店";
-    static wchar_t bossname[] = L"boss";
-    static wchar_t rewardname[] = L"奖励";
-    static wchar_t wu[] = L"无";
-
+    static wchar_t bossname[] = L"Boss";
+    static wchar_t rewardname[] = L"祝福";
+    static wchar_t witchname[] = L"女巫";
+    static wchar_t smithname[] = L"铁匠铺";
+    static wchar_t pandoraname[] = L"潘多拉";
+    static wchar_t healname[] = L"回血池";
+    static wchar_t bandagename[] = L"绷带";
+    static wchar_t giftname[] = L"宝箱";
+    
+    
+    static wchar_t none[] = L"无";
+    
     switch (type) {
-    case STAGE_SMALL: return smallname;
-    case STAGE_REWARD: return rewardname;
-    case STAGE_BOSS: return bossname;
-    case STAGE_SHOP: return shopname;
-    default: return wu;
+       case STAGE_SMALL: return smallname;
+      case STAGE_REWARD: return rewardname;
+      case STAGE_BOSS: return bossname;
+      case STAGE_SHOP: return shopname;
+      case STAGE_WITCH: return witchname;
+      case STAGE_SMITH: return smithname;
+      case STAGE_PANDORA: return pandoraname;
+      case STAGE_HEALPOOL: return healname;
+      case STAGE_BANDAGE: return bandagename;
+      case STAGE_GIFT: return giftname;
+    default: return none;
     }
 }
-int PAGECOUNT = PAGE_EXIT_END + 1;
+
 bool imagetrue(IMAGE& img) {
-    // 判断页面是否加载成功，成功的话宽和高都大于0
     return img.getwidth() > 0 && img.getheight() > 0;
 }
 
@@ -222,7 +263,7 @@ bool imagetrue(IMAGE& img) {
 void showPrototypePage(Page page)
 {
     int idx = (int)page;
-    if (idx >= 0 && idx < PAGECOUNT && imagetrue(n_pageimage[idx])) {
+    if (idx >= 0 && idx < PAGE_COUNT && imagetrue(n_pageimage[idx])) {
         putimage(0, 0, &n_pageimage[idx]);
         return; // 加载成功就导入页面
     }
@@ -273,6 +314,14 @@ void drawdefeatpage() {
     showPrototypePage(PAGE_DEFEAT);
 }
 
+void drawvictorypage() {
+    showPrototypePage(PAGE_VICTORY);
+}
+void drawteampage() {
+    showPrototypePage(PAGE_TEAM);
+}
+
+
 // 游戏结束弹窗 新加的
 void drawEndingScreen()
 {
@@ -288,17 +337,84 @@ void drawEndingScreen()
     outtextxy(x, y, title);
 }
 
+
+
+//------------
+//辅助函数
+rect cardrect(int i, int count) {
+ /*
+ 
+ 功能：根据当前手牌总数 count,计算第i张手牌在屏幕上的矩形位置
+       count为手牌总数
+    用在：
+    drawBattleOverlay()绘制卡牌；
+    handleclick()判断点中了哪张手牌；
+ */
+}
+
+rect messageokrect() {
+/*
+
+
+
+功能：返回 Boss胜利弹窗中“返回主菜单”按钮的矩形
+
+*/
+
+}
+
+//------------
+
+
 // 需要新加界面的动态函数
-void drawChoiceOverlay();
-void drawBattleOverlay();
-void drawShopOverlay();
-void drawBlessingOverlay();
-void drawWitchOverlay();
-void drawSmithOverlay();
-void drawPandoraOverlay();
-void drawHealPoolOverlay();
-void drawBandageOverlay();
-void drawVictoryOverlay();
+void drawChoiceOverlay() {
+/*
+
+
+功能：
+在三个卡牌位置画上：
+关卡名字
+关卡类型（商店、祝福、小怪等）
+关卡描述
+*/
+
+
+}
+void drawBattleOverlay() {
+/*
+* 功能：
+画玩家名字、职业、HP、护盾；
+HP 血条填充；
+敌人状态（名字、HP、护盾、下一招）；
+怪物贴图；
+当前回合；
+行动力；
+牌库数量、弃牌数量；
+“结束回合”按钮文字；
+ 手牌卡图；
+
+
+*/
+}
+void drawmessagepage() {
+/*
+功能：
+绘制整个PAGE_MESSAGE弹窗页面(打完boss后的弹窗)
+*/
+}
+
+
+//=======================
+// 各事件页面：素材中已有文字，先保留空覆盖
+//=======================
+void drawShopOverlay() {}
+void drawBlessingOverlay() {}
+void drawWitchOverlay() {}
+void drawSmithOverlay() {}
+void drawPandoraOverlay() {}
+void drawHealPoolOverlay() {}
+void drawBandageOverlay() {}
+void drawVictoryOverlay() {}
 
 void drawpage() {
     /*
@@ -328,17 +444,6 @@ void drawpage() {
     FlushBatchDraw(); // 把本帧直接画到窗口的内容从 EasyX 后备缓冲提交到屏幕
 }
 
-// 各事件界面的动态内容函数先保留空实现，后续再逐个接入。
-void drawChoiceOverlay() {}
-void drawBattleOverlay() {}
-void drawShopOverlay() {}
-void drawBlessingOverlay() {}
-void drawWitchOverlay() {}
-void drawSmithOverlay() {}
-void drawPandoraOverlay() {}
-void drawHealPoolOverlay() {}
-void drawBandageOverlay() {}
-void drawVictoryOverlay() {}
 
 //====================
 //鼠标点击---》service调用
