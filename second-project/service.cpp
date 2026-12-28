@@ -172,8 +172,8 @@ static void addlog(const std::wstring& text) {
    首先判断传入的text是否合理
    合理就尾插进logs里面
 */
-	if (text == nullptr || text->empty())return;
-	n_battle.logs.push_back(*text);
+	if (text.empty())return;
+	n_battle.logs.push_back(text);
 }
 
 //从手牌中删掉第index张牌
@@ -264,7 +264,7 @@ static void startBattle(int stageindex) {
     discard.clear();
     std::random_device rd;
     std::mt19937 gn(rd());
-    std::shuffle(cardsdeck.begin(), cardsdeck.end(), gn);
+    std::shuffle(cardsdeck.begin(), cardsdeck.end(), rng);
     pickcards(5);
     addlog(L"战斗开始！");
     addlog(L"第1回合开始");
@@ -311,42 +311,29 @@ void serviceInit() {
 6.清空战斗状态
   
 */
-    std::srand(static_cast<unsigned>(std::time(nullptr)));
+    std::srand(static_cast<unsigned>(std::time(nullptr)));//选择商店和奖励变体时用
 	n_page = PAGE_MENU;
     n_classIndex = 0;
     n_volume = 50;
     n_defeated = 0;
 	n_battle = Battlestatus{};
-
+    lastreward = -1;
+    lastshop = -1;
+    currentstage = -1;
 }
 
 //将当前页面切换为选角页 PAGE_CLASS
 void showClassPage() {
-/*
-
-
-*/
     n_page = PAGE_CLASS;
 }
 
 //将当前页面切换为音量页 PAGE_VOLUME
 void showVolumePage() {
-/*
-
-	
-*/
 	n_page = PAGE_VOLUME;
 }
 
 //将当前页面切换为主菜单 PAGE_MENU
 void showMenu() {
-/*
-
-* 
- 功能：只切换页面，不重置已击败小怪数、商店和
-       奖励变体等进度
-
-*/
     n_page = PAGE_MENU;
 }
 
@@ -361,6 +348,13 @@ void selectClass(int index) {
         合法时保存到 n_classIndex，并返回主菜单
         如果下标越界，则不执行任何操作
 */
+    if (index >= 0 && index <= 2) {
+        n_classIndex = index;
+        showMenu();
+    }
+    else {
+        return;
+    }
 }
 
 void changeVolume(int d) {
@@ -372,6 +366,15 @@ void changeVolume(int d) {
  2.在现有音量上增加d，再把结果限制在 0～100
  3.只改变内存中的 n_volume，不保存到文件
 */
+    if ((n_volume + d) > 100) {
+        n_volume = 100;
+    }
+    else if ((n_volume + d) < 0) {
+        n_volume = 0;
+    }
+    else {
+        n_volume += d;
+    }
 }
 
 //章节流程
@@ -385,8 +388,13 @@ void startGame() {
        2. 将 lastShop、lastReward 重置
        3. 调用内部 refreshchoices() 重新生成三选框的三张卡
        4. 将页面切换为 PAGE_CHOICE
-}
+
  */
+    n_defeated = 0;
+    lastshop = -1;
+    lastreward = -1;
+    refreshchoices();
+    n_page = PAGE_CHOICE;
 }
 void chooseStage(int index) {
 /*
@@ -403,6 +411,29 @@ void chooseStage(int index) {
   8. 调用内部 startBattle()；
   9. 将页面切换为 PAGE_BATTLE
 */
+    switch (index) {
+    case 0:
+        n_messageTitle = L"商店";
+        n_messageText = L"欢迎来到商店！";
+        n_messageBack = PAGE_CHOICE;
+        n_page = PAGE_MESSAGE;
+        break;
+    case 1:
+        n_messageTitle = L"奖励";
+        n_messageText = L"请选择你的奖励！";
+        n_messageBack = PAGE_CHOICE;
+        n_page = PAGE_MESSAGE;
+        break;
+    case 2: {
+        int indexstage = n_choiceStages[index];
+        startBattle(indexstage);
+        n_page = PAGE_BATTLE;
+        break;
+    }
+    default:
+        return;
+        break;
+    }
 
 }
 //对应弹窗的“确定”按钮
@@ -414,6 +445,12 @@ void dismissMessage() {
     如果当前是商店或奖励弹窗，则回到 PAGE_CHOICE；
     如果当前是 Boss 通关弹窗，则回到 PAGE_MENU
 */
+    if (n_messageBack == PAGE_CHOICE) {
+        n_page = PAGE_CHOICE;
+    }
+    else if (n_battle.result == 1 && n_stages[currentstage].type == STAGE_BOSS) {
+        n_page = PAGE_MENU;
+    }
 
 }
 
@@ -430,6 +467,13 @@ void retryBattle() {
  3.将回合数重置为 1；
  4.只有失败页会调用它
 */
+    if (currentstage < 0 || currentstage >= STAGE_COUNT) {
+        return;
+    }
+    startBattle(currentstage);
+    n_battle.result = 0;
+    n_battle.turn = 1;
+    n_page = PAGE_BATTLE;
 }
 
 void playCard(int handIndex) {
@@ -450,6 +494,46 @@ void playCard(int handIndex) {
 5.判断敌人是否死亡、玩家是否死亡；
 6.调用内部 finishBattle() 切换页面；
 */
+    if (n_battle.result != 0) {
+        return;
+    }
+    if (handIndex < 0 || handIndex >= HAND_COUNT) {
+        return;
+    }
+    int cardIndex = n_battle.hand[handIndex];//定义手牌对应的卡牌编号
+    if (cardIndex < 0 || cardIndex >= CARD_COUNT) {
+        return;
+    }
+    if (n_battle.player.ap() < n_cards[cardIndex].cost) {
+        return;
+    }
+    else {
+        removehandcard(handIndex);
+        discard.push_back(handIndex);//放入弃牌区
+
+        n_battle.player.spendAP(n_cards[cardIndex].cost);//扣除行动力
+
+        if (n_cards[cardIndex].damage > 0) {
+            n_battle.enemy.takeDamage(n_cards[cardIndex].damage);
+        }
+        if (n_cards[cardIndex].block > 0) {
+            n_battle.player.gainBlock(n_cards[cardIndex].block);
+        }
+        if (n_cards[cardIndex].heal > 0) {
+            n_battle.player.heal(n_cards[cardIndex].heal);
+        }
+        if (n_cards[cardIndex].draw > 0) {
+            pickcards(n_cards[cardIndex].draw);//结算伤害、护甲、治疗、抽牌；
+        }
+        if (n_battle.enemy.isDead()) {
+            finishbattle();
+            return;
+        }
+        if (n_battle.player.isDead()) {
+            finishbattle();
+            return;//判断敌人是否死亡、玩家是否死亡；
+        }
+    }
 }
 
 void endTurn() {
@@ -472,5 +556,28 @@ void endTurn() {
 
 
 */
+    if (n_battle.result == 1) {//如果战斗已经结束，函数会直接返回
+        return;
+    }
+    MoveInfo currentMove = n_battle.enemy.currentMove();//敌人使用当前招式
+    if (currentMove.damage > 0) {
+        n_battle.player.takeDamage(currentMove.damage);//对玩家造成伤害
+    }
+    if (currentMove.block > 0) {
+        n_battle.enemy.gainBlock(currentMove.block);//给自己增加护甲
+    }
+    if (n_battle.player.isDead()) {
+        finishbattle();
+        return;//如果牌库为空且弃牌堆非空，则把弃牌堆洗回牌库
+    }
 
+    n_battle.enemy.advanceMove();//敌人切换到下一招
+
+    if (cardsdeck.empty() && !discard.empty()) {
+        cardsdeck.swap(discard);//如果牌库为空且弃牌堆非空，则把弃牌堆洗回牌库
+        std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));//洗牌
+    }
+    n_battle.turn++;//回合数加 1
+    n_battle.player.addAP(n_battle.player.maxAP() - n_battle.player.ap());//恢复行动力
+    pickcards(2);//抽 2 张牌
 }

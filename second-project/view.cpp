@@ -27,7 +27,8 @@ IMAGE n_pageimage[7]; //下标记得对应service里的页面数组里的下标
 
 IMAGE n_cardimage[CARD_COUNT];
 
-extern const wchar_t* PAGE_FILE[7] = {
+extern const wchar_t* PAGE_FILE[9] = {
+    L"second-project\\setpicture\\stages\\"
 };                              //页面素材路径(记得用宽字符)
 
 extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
@@ -197,72 +198,147 @@ void judgebattlemusic() {
 //=======================
 //负责人：组长,zjay
 wchar_t* stagekindname(Stagetype type) {
-    wchar_t* a = NULL;
-    /*
-    
-     功能：辅助画三选一
-           只返回文字
-    */
-    return a;
+    static wchar_t smallname[] = L"小怪";
+    static wchar_t shopname[] = L"商店";
+    static wchar_t bossname[] = L"boss";
+    static wchar_t rewardname[] = L"奖励";
+    static wchar_t wu[] = L"无";
+
+    switch (type) {
+    case STAGE_SMALL: return smallname;
+    case STAGE_REWARD: return rewardname;
+    case STAGE_BOSS: return bossname;
+    case STAGE_SHOP: return shopname;
+    default: return wu;
+    }
+}
+int PAGECOUNT = PAGE_EXIT_END + 1;
+bool imagetrue(IMAGE& img) {
+    // 判断页面是否加载成功，成功的话宽和高都大于0
+    return img.getwidth() > 0 && img.getheight() > 0;
 }
 
-void drawmenu() {
-    /*
-
-    功能：画菜单界面的所有文字
-    */
+// 把当前是哪个页面的背景图贴出来
+void showPrototypePage(Page page)
+{
+    int idx = (int)page;
+    if (idx >= 0 && idx < PAGECOUNT && imagetrue(n_pageimage[idx])) {
+        putimage(0, 0, &n_pageimage[idx]);
+        return; // 加载成功就导入页面
+    }
+    cleardevice(); // 清空背景图全部变成黑色
+    setbkmode(TRANSPARENT); // 文字背景弄成透明的
+    // 高30 自适应 粗体
+    settextstyle(30, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
+    settextcolor(RGB(239, 224, 189)); // 文字颜色 偏白色
+    outtextxy(64, 70, L"页面素材未加载");
 }
 
-void drawclasspage() {
+// 在main函数中调用
+void drawmenu() { // 画菜单 贴图
+    showPrototypePage(PAGE_MENU);
+}
+
+void drawclasspage() { // 这个暂时没有
     /*
-
-
-    功能：画选角界面的所有文字
+    功能：画选角界面的所文字
     */
 }
 
 void drawchoicepage() {
     /*
-
     功能：画三选一框的所有文字
     */
+    showPrototypePage(PAGE_CHOICE); // 贴图
 }
 
 void drawvolumepage() {
     /*
-
-
     功能：画音量界面的所有文字
     */
+    showPrototypePage(PAGE_VOLUME); // 贴图
 }
 
 void drawbattlepage() {
     /*
-
-
     画战斗界面的所有文字（注意：取记录日志的数组最后五条画到日志面板上）
     */
+    showPrototypePage(PAGE_BATTLE);
 }
-
-
 
 void drawdefeatpage() {
     /*
-
-
     功能：画失败弹窗
     */
+    showPrototypePage(PAGE_DEFEAT);
 }
+
+// 游戏结束弹窗 新加的
+void drawEndingScreen()
+{
+    cleardevice();
+    setbkmode(TRANSPARENT); // 透明色
+    // 3. 设字体：字高80、字宽自动、微软雅黑、粗体
+    settextstyle(80, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
+    // 4. 设置文字颜色（米白色）
+    settextcolor(RGB(239, 224, 189));
+    const wchar_t* title = L"游戏结束";
+    int x = (1800 - textwidth(title)) / 2;
+    int y = (900 - textheight(title)) / 2;
+    outtextxy(x, y, title);
+}
+
+// 需要新加界面的动态函数
+void drawChoiceOverlay();
+void drawBattleOverlay();
+void drawShopOverlay();
+void drawBlessingOverlay();
+void drawWitchOverlay();
+void drawSmithOverlay();
+void drawPandoraOverlay();
+void drawHealPoolOverlay();
+void drawBandageOverlay();
+void drawVictoryOverlay();
 
 void drawpage() {
     /*
-
-
     功能：先清屏,贴当前页背景图再
           根据n_page调用对应页面文字函数
     */
-
+    cleardevice();
+    if (n_page == PAGE_VICTORY) {
+        drawEndingScreen();
+    }
+    else {
+        showPrototypePage(n_page);
+        switch (n_page) {
+        case PAGE_CHOICE: drawChoiceOverlay(); break;
+        case PAGE_BATTLE: drawBattleOverlay(); break;
+        case PAGE_SHOP: drawShopOverlay(); break;
+        case PAGE_BLESSING: drawBlessingOverlay(); break;
+        case PAGE_WITCH: drawWitchOverlay(); break;
+        case PAGE_SMITH: drawSmithOverlay(); break;
+        case PAGE_PANDORA: drawPandoraOverlay(); break;
+        case PAGE_HEALPOOL: drawHealPoolOverlay(); break;
+        case PAGE_BANDAGE: drawBandageOverlay(); break;
+        case PAGE_VICTORY: drawVictoryOverlay(); break;
+        default: break;
+        }
+    }
+    FlushBatchDraw(); // 把本帧直接画到窗口的内容从 EasyX 后备缓冲提交到屏幕
 }
+
+// 各事件界面的动态内容函数先保留空实现，后续再逐个接入。
+void drawChoiceOverlay() {}
+void drawBattleOverlay() {}
+void drawShopOverlay() {}
+void drawBlessingOverlay() {}
+void drawWitchOverlay() {}
+void drawSmithOverlay() {}
+void drawPandoraOverlay() {}
+void drawHealPoolOverlay() {}
+void drawBandageOverlay() {}
+void drawVictoryOverlay() {}
 
 //====================
 //鼠标点击---》service调用
