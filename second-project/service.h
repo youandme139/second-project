@@ -27,7 +27,23 @@ enum Page {
     PAGE_BATTLE,     //战斗界面
     PAGE_VOLUME,     //音量设置界面
     PAGE_MESSAGE,    //战斗日志
-    PAGE_DEFEAT      //失败界面
+    PAGE_DEFEAT,      //失败界面
+    // 新加
+    PAGE_SHOP,              // 村口杂货铺
+    PAGE_BLESSING,          // 森林精灵的祝福
+    PAGE_CHEST,             // 宝箱 · 只有1张卡
+    PAGE_WITCH,             // 女巫的商店
+    PAGE_HELP,              //P10 游戏帮助
+    PAGE_TEAM,              //P11 团队介绍
+    PAGE_LEVELUP,           //P12 升级奖励
+    PAGE_HEALPOOL,          //P13 回血池
+    PAGE_BANDAGE,           //P14 绷带 · 单独事件
+    PAGE_VICTORY,           //P15 战斗胜利
+    PAGE_PANDORA,           //P17 潘多拉魔盒
+    PAGE_SMITH,             //P18 铁匠铺
+    PAGE_PAUSE,             //D1 暂停弹窗
+    PAGE_EXIT_CONFIRM,      //D2 退出确认弹窗
+    PAGE_EXIT_END,          //E2 退出游戏 · 结束
 };
 
 //枚举关卡类型 0,1,2,3
