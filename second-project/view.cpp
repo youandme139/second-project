@@ -187,6 +187,14 @@ bool Loadimages() {
     功能：将7张背景图数组和8张卡牌图数组中写入图片地址
     注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
     */
+    for (int i = 0;i < PAGE_COUNT; ++i) {
+        std::wstring path = L"setpicture\\stages\\" + std::wstring(PAGE_FILE[i]);
+		loadimage(&(n_pageimage[i]), path.c_str());
+	}
+    for (int i = 0; i < CARD_COUNT;++i) {
+		std::wstring path = L"setpicture\\cards\\" + std::wstring(CARD_FILES[i]);
+		loadimage(&(n_cardimage[i]), path.c_str());
+    }
     return true;
 }
 
