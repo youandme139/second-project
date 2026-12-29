@@ -1,4 +1,4 @@
-
+﻿
 #include "view.h"
 #include "service.h"
 #include <graphics.h>
@@ -321,6 +321,10 @@ void drawteampage() {
     showPrototypePage(PAGE_TEAM);
 }
 
+// 在main函数中调用
+void drawmenu() { // 画菜单 贴图
+    showPrototypePage(PAGE_MENU);
+}
 
 // 游戏结束弹窗 新加的
 void drawEndingScreen()
@@ -419,6 +423,18 @@ void drawHealPoolOverlay() {}
 void drawBandageOverlay() {}
 void drawVictoryOverlay() {}
 
+// 需要新加界面的动态函数
+void drawChoiceOverlay();
+void drawBattleOverlay();
+void drawShopOverlay();
+void drawBlessingOverlay();
+void drawWitchOverlay();
+void drawSmithOverlay();
+void drawPandoraOverlay();
+void drawHealPoolOverlay();
+void drawBandageOverlay();
+void drawVictoryOverlay();
+
 void drawpage() {
     /*
     功能：先清屏,贴当前页背景图再
@@ -461,7 +477,6 @@ bool handleclick(int x, int y) {
     */
     return true;
 };
-
 
 
 
