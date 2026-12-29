@@ -281,9 +281,7 @@ void drawmenu() { // 画菜单 贴图
 }
 
 void drawclasspage() { // 这个暂时没有
-    /*
-    功能：画选角界面的所文字
-    */
+    showPrototypePage(PAGE_CLASS);
 }
 
 void drawchoicepage() {
@@ -321,10 +319,7 @@ void drawteampage() {
     showPrototypePage(PAGE_TEAM);
 }
 
-// 在main函数中调用
-void drawmenu() { // 画菜单 贴图
-    showPrototypePage(PAGE_MENU);
-}
+
 
 // 游戏结束弹窗 新加的
 void drawEndingScreen()
@@ -354,6 +349,8 @@ rect cardrect(int i, int count) {
     drawBattleOverlay()绘制卡牌；
     handleclick()判断点中了哪张手牌；
  */
+    rect a;
+    return a;
 }
 
 rect messageokrect() {
@@ -364,7 +361,8 @@ rect messageokrect() {
 功能：返回 Boss胜利弹窗中“返回主菜单”按钮的矩形
 
 */
-
+    rect a;
+    return a;
 }
 
 //------------
@@ -468,14 +466,108 @@ void drawpage() {
 //鼠标点击---》service调用
 //====================
 bool handleclick(int x, int y) {
-    /*
-    //负责人：zjay
-    返回false则退出程序,其余都为true
-    功能；根据当前页面n_page和鼠标坐标判断用户点
-          中了哪个按钮或手牌，然后调用对应的service函数
-          以此来修改n_page,n_card....
-    */
-    return true;
+    switch (n_page) {
+    case PAGE_MENU:
+        if (inside(makerect(1050, 220, 630, 92), x, y)) {
+            startGame();
+            return true;
+        }
+        if (inside(makerect(1050, 320, 630, 64), x, y)) {
+            startGame();
+            return true;
+        }
+        if (inside(makerect(1365, 392, 315, 64), x, y)) {
+            showTeampage();
+            return true;
+        }
+        if (inside(makerect(1050, 474, 310, 64), x, y)) {
+            showVolumePage();
+            return true;
+        }
+        if (inside(makerect(1050, 604, 630, 80), x, y)) {
+            return false;
+        }
+        return true;
+    case PAGE_CLASS:
+        return true;
+    case PAGE_CHOICE:
+        for (int i = 0; i < 3; ++i) {
+            if (inside(makerect(80 + i * 558, 188, 520, 328), x, y)) {
+                chooseStage(i);
+                return true;
+            }
+        }
+        return true;
+    case PAGE_VOLUME:
+        if (inside(makerect(64, 32, 168, 56), x, y)) {
+            showMenu();
+            return true;
+        }
+        if (inside(makerect(1250, 736, 180, 60), x, y)) {
+            showMenu();
+            return true;
+        }
+        return true;
+    case PAGE_BATTLE:
+        for (int i = n_battle.handcount - 1; i >= 0; --i) {
+            if (inside(cardrect(i, n_battle.handcount), x, y)) {
+                playCard(i);
+                return true;
+            }
+        }
+        if (inside(makerect(1500, 730, 220, 70), x, y)) {
+            endTurn();
+            return true;
+        }
+        return true;
+    case PAGE_MESSAGE:
+        if (inside(messageokrect(), x, y)) {
+            dismissMessage();
+            return true;
+        }
+        return true;
+    case PAGE_VICTORY:
+        if (inside(makerect(596, 645, 610, 70), x, y)) {
+            continueaftervictory();
+            return true;
+        }
+        if (inside(makerect(596, 733, 610, 60), x, y)) {
+            showMenu();
+            return true;
+        }
+        return true;
+    case PAGE_DEFEAT:
+        if (inside(makerect(600, 504, 600, 70), x, y)) {
+            retryBattle();
+            return true;
+        }
+        if (inside(makerect(600, 593, 600, 60), x, y)) {
+            showMenu();
+            return true;
+        }
+        return true;
+    case PAGE_TEAM:
+        if (inside(makerect(64, 32, 168, 56), x, y)) {
+            showMenu();
+            return true;
+        }
+        return true;
+    case PAGE_SHOP:
+    case PAGE_BLESSING:
+    case PAGE_WITCH:
+    case PAGE_SMITH:
+    case PAGE_PANDORA:
+    case PAGE_HEALPOOL:
+    case PAGE_BANDAGE:
+    case PAGE_GIFT:
+        if (inside(makerect(64, 32, 168, 56), x, y)) {
+            showChoicepage();
+            return true;
+        }
+        return true;
+    default:
+        return true;
+    }
 };
 
 

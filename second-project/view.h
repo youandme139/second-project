@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "service.h"
 #include <graphics.h>
 #include <windows.h>
