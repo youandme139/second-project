@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "service.h"
 #include <graphics.h>
 #include <windows.h>
@@ -31,13 +31,13 @@ rect makerect(int x, int y, int w, int h);
 
 bool inside(const rect& r, int x, int y);
 
-void setfont(int size, bool bold = false);
+void setfont(int size, bool bold );
 
 void drawFrame(const rect& r, COLORREF color);
 
-void drawtext(int x, int y, std::wstring& text, int size, COLORREF color, bool bold = false);
+void drawtext(int x, int y, std::wstring& text, int size, COLORREF color, bool bold );
 
-void drawlines(int x, int y, std::wstring& text, int size, int lineHeight, COLORREF color, bool bold = false);
+void drawlines(int x, int y, std::wstring& text, int size, int lineHeight, COLORREF color, bool bold );
 
 void drawCharacterStatus(const Character& character, int x, int y, int lineHeight);
 

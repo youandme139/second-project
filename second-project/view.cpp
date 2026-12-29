@@ -28,6 +28,12 @@ const COLORREF textshin = RGB(230, 205, 140);
 IMAGE n_pageimage[PAGE_COUNT]; //下标记得对应service里的页面数组里的下标
 
 IMAGE n_cardimage[CARD_COUNT];
+
+   
+   // L"assets/page/P10.png",   // 11 PAGE_HELP         帮助
+   // L"assets/page/D1.png",    // 19 PAGE_PAUSE        暂停
+
+
 IMAGE n_enemyimage;
 static const wchar_t* CARD_FILES[CARD_COUNT] = {
     L"card0.png",   // 0 普通攻击/刺伤
@@ -58,6 +64,7 @@ L"win.png",  // 如果是普通战斗胜利页
 L"team.png",
 L"defeat.png"
 };                        //页面素材路径(记得用宽字符)
+
 
 extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
 int n_battlemusicstate = 0;       //0:未播放  1:正在播放
@@ -184,9 +191,14 @@ bool Loadimages() {
 
      逻辑：将地址以wstring变量保存后，依次利用loadimage(&(IMAGE数组),wstring变量,x坐标,y坐标,true
            )进行加载，这样就能用IMAGE数组中的值直接putimage了
-    功能：将7张背景图数组和8张卡牌图数组中写入图片地址
-    注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
+    功能：将页面背景图加载进对应的 IMAGE 数组
+    注意：PAGE_CLASS 和 PAGE_MESSAGE 没有图，PAGE_FILE 里是 nullptr，要跳过。
     */
+    for (int i = 0; i < PAGE_EXIT_END + 1; ++i) {
+        if (PAGE_FILE[i] != nullptr) {
+            loadimage(&n_pageimage[i], PAGE_FILE[i], 1800, 900, true);
+        }
+    }
     return true;
 }
 
@@ -326,22 +338,6 @@ void drawmenu() { // 画菜单 贴图
     showPrototypePage(PAGE_MENU);
 }
 
-// 游戏结束弹窗 新加的
-void drawEndingScreen()
-{
-    cleardevice();
-    setbkmode(TRANSPARENT); // 透明色
-    // 3. 设字体：字高80、字宽自动、微软雅黑、粗体
-    settextstyle(80, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
-    // 4. 设置文字颜色（米白色）
-    settextcolor(RGB(239, 224, 189));
-    const wchar_t* title = L"游戏结束";
-    int x = (1800 - textwidth(title)) / 2;
-    int y = (900 - textheight(title)) / 2;
-    outtextxy(x, y, title);
-}
-
-
 
 //------------
 //辅助函数
@@ -423,17 +419,7 @@ void drawHealPoolOverlay() {}
 void drawBandageOverlay() {}
 void drawVictoryOverlay() {}
 
-// 需要新加界面的动态函数
-void drawChoiceOverlay();
-void drawBattleOverlay();
-void drawShopOverlay();
-void drawBlessingOverlay();
-void drawWitchOverlay();
-void drawSmithOverlay();
-void drawPandoraOverlay();
-void drawHealPoolOverlay();
-void drawBandageOverlay();
-void drawVictoryOverlay();
+
 
 void drawpage() {
     /*
