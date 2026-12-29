@@ -26,6 +26,7 @@ enum Page {
     PAGE_CHOICE,     //三选一界面
     PAGE_BATTLE,     //战斗界面
     PAGE_VOLUME,     //音量设置界面
+
     PAGE_MESSAGE,    //通用弹框
     PAGE_SHOP,        //商店
     PAGE_BLESSING,    //祝福
@@ -39,6 +40,7 @@ enum Page {
     PAGE_TEAM,      //团队展示
     PAGE_DEFEAT,      //失败界面
     PAGE_COUNT       // 页面总数，放最后
+
 };
 
 //枚举关卡类型 0,1,2,3
