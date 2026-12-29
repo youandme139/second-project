@@ -367,13 +367,13 @@ void showMenu() {
 
 
 
-void showTeamPage() {
-
+void showTeampage() {
+    n_page = PAGE_TEAM;
 
 }
 
 void showChoicepage() {
-
+    n_page = PAGE_CHOICE;
 
 }
 
@@ -489,7 +489,7 @@ void dismissMessage() {
 
 
 void continueaftervictory() {
-
+    
 }
 
 

@@ -1,5 +1,2 @@
-﻿  main.cpp
-  view.cpp
-  正在生成代码...
-view.obj : error LNK2019: 无法解析的外部符号 "void __cdecl showTeampage(void)" (?showTeampage@@YAXXZ)，函数 "bool __cdecl handleclick(int,int)" (?handleclick@@YA_NHH@Z) 中引用了该符号
-D:\second-project\x64\Debug\second-project.exe : fatal error LNK1120: 1 个无法解析的外部命令
+﻿  service.cpp
+  second-project.vcxproj -> D:\second-project\x64\Debug\second-project.exe
