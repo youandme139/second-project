@@ -28,7 +28,7 @@ const COLORREF textshin = RGB(230, 205, 140);
 IMAGE n_pageimage[PAGE_COUNT]; //下标记得对应service里的页面数组里的下标
 
 IMAGE n_cardimage[CARD_COUNT];
-
+IMAGE n_enemyimage;
 static const wchar_t* CARD_FILES[CARD_COUNT] = {
     L"card0.png",   // 0 普通攻击/刺伤
     L"card1.png",   // 1 圆盾
@@ -407,7 +407,10 @@ void drawmessagepage() {
 //=======================
 // 各事件页面：素材中已有文字，先保留空覆盖
 //=======================
-void drawShopOverlay() {}
+void drawShopOverlay() {
+
+
+}
 void drawBlessingOverlay() {}
 void drawWitchOverlay() {}
 void drawSmithOverlay() {}

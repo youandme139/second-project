@@ -365,9 +365,7 @@ void showMenu() {
     n_page = PAGE_MENU;
 }
 
-void showMenu() {
 
-}
 
 void showTeamPage() {
 
