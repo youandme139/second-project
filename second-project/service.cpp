@@ -368,13 +368,11 @@ void showMenu() {
 
 
 void showTeamPage() {
-
-
+	n_page = PAGE_TEAM;
 }
 
 void showChoicepage() {
-
-
+	n_page = PAGE_CHOICE;
 }
 
 
