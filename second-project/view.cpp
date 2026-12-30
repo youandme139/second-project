@@ -381,16 +381,127 @@ rect messageokrect() {
 // 需要新加界面的动态函数
 void drawChoiceOverlay() {
 /*
-
-
 功能：
 在三个卡牌位置画上：
 关卡名字
 关卡类型（商店、祝福、小怪等）
 关卡描述
 */
+	setbkmode(TRANSPARENT);
+	const bool hasBg = imagetrue(n_pageimage[PAGE_CHOICE]);
 
+	// 三个路线卡外框 { x, y, w, h }（按 1800x900 估算，对齐 choice.png 时只改这三行）
+	rect cards[3] = {
+		makerect(72, 194, 530, 328),
+		makerect(635, 194, 530, 328),
+		makerect(1198, 194, 530, 328)
+	};
 
+	for (int i = 0; i < 3; ++i) {
+		rect r = cards[i];
+
+		if (!hasBg) {
+			setfillcolor(RGB(38, 30, 26));
+			solidrectangle(r.x, r.y, r.x + r.w, r.y + r.h);
+			drawFrame(r, textshin);
+		}
+
+		int stageIdx = n_choiceStages[i];
+		if (stageIdx < 0 || stageIdx >= STAGE_COUNT) {
+			continue;
+		}
+
+		const Stageinfo& st = n_stages[stageIdx];
+		if (st.name == nullptr && st.description == nullptr) {
+			continue;
+		}
+
+		// 1. 关卡类型（右上角圆角小框居中）
+		rect typeBox = makerect(r.x + 362, r.y + 22, 142, 40);
+		std::wstring typeText = stagekindname(st.type);
+		drawbutton(typeBox, typeText, 20);
+
+		// 2. 关卡名字
+		std::wstring nameText = (st.name != nullptr) ? st.name : L"";
+		drawtext(r.x + 48, r.y + 92, nameText, 28, textshin, true);
+
+		// 3. 关卡描述（按虚线框宽度自动换行）
+		std::wstring rawDesc = (st.description != nullptr) ? st.description : L"";
+		std::wstring descText;
+		std::wstring curLine;
+		setfont(20, false);
+		for (wchar_t ch : rawDesc) {
+			if (ch == L'\r') continue;
+			if (ch == L'\n') {
+				descText += curLine + L'\n';
+				curLine.clear();
+				continue;
+			}
+			std::wstring test = curLine + ch;
+			if (!curLine.empty() && textwidth(test.c_str()) > r.w - 96) {
+				descText += curLine + L'\n';
+				curLine.clear();
+			}
+			curLine.push_back(ch);
+		}
+		descText += curLine;
+
+		if (!descText.empty()) {
+			drawlines(r.x + 48, r.y + 136, descText, 20, 28, text, false);
+		}
+	}
+
+	// 4. 底部“基础属性”栏
+	// 刚开局未打完第一场时从职业表读初始值，打过战斗后从 n_battle / 牌堆读实时值
+	bool hasRunBattle = (n_defeated > 0 && n_battle.turn > 0);
+
+	int curHp = 0, maxHp = 0;
+	int curAp = 0, maxAp = 0;
+	if (hasRunBattle) {
+		curHp = n_battle.player.hp();
+		maxHp = n_battle.player.maxHp();
+		curAp = n_battle.player.maxAP(); 
+		maxAp = n_battle.player.maxAP();
+	}
+	else if (n_classIndex >= 0 && n_classIndex < CLASS_COUNT) {
+		curHp = n_classes[n_classIndex].maxHP;
+		maxHp = n_classes[n_classIndex].maxHP;
+		curAp = n_classes[n_classIndex].maxAP;
+		maxAp = n_classes[n_classIndex].maxAP;
+	}
+
+	int deckCount = hasRunBattle
+		? (static_cast<int>(cardsdeck.size() + discard.size()) + n_battle.handcount)
+		: HAND_INIT;
+
+	std::wstring hpText = std::to_wstring(curHp) + L" / " + std::to_wstring(maxHp);
+	std::wstring apText = std::to_wstring(curAp) + L" / " + std::to_wstring(maxAp);
+	std::wstring goldText = L"--"; // service.h 暂无金币变量，先占位
+	std::wstring deckText = std::to_wstring(deckCount) + L"张";
+	std::wstring lvText = L"--"; // service.h 暂无等级变量，先占位
+	std::wstring blessText = L"--"; // service.h 暂无祝福变量，先占位
+
+	// 6 列数值的左上角坐标（按 1800x900 估算，对齐各列标签正下方、图标右侧）
+	const int statY = 796;
+	if (!hasBg) {
+		rect bar = makerect(72, 748, 1656, 108);
+		setfillcolor(RGB(34, 28, 25));
+		solidrectangle(bar.x, bar.y, bar.x + bar.w, bar.y + bar.h);
+		drawFrame(bar, textdim);
+
+		std::wstring labels[6] = { L"生命", L"行动力", L"金币", L"牌组", L"等级", L"祝福" };
+		int labelX[6] = { 165, 472, 760, 999, 1264, 1526 };
+		for (int i = 0; i < 6; ++i) {
+			drawtext(labelX[i], 762, labels[i], 18, textdim, false);
+		}
+	}
+
+	drawtext(165, statY, hpText, 24, text, true);
+	drawtext(472, statY, apText, 24, text, true);
+	drawtext(760, statY, goldText, 24, text, true);
+	drawtext(999, statY, deckText, 24, text, true);
+	drawtext(1264, statY, lvText, 24, text, true);
+	drawtext(1526, statY, blessText, 24, text, true);
 }
 void drawBattleOverlay() {
 /*
@@ -419,10 +530,7 @@ void drawmessagepage() {
 //=======================
 // 各事件页面：素材中已有文字，先保留空覆盖
 //=======================
-void drawShopOverlay() {
-
-
-}
+void drawShopOverlay() {}
 void drawBlessingOverlay() {}
 void drawWitchOverlay() {}
 void drawSmithOverlay() {}
@@ -432,9 +540,9 @@ void drawBandageOverlay() {}
 void drawVictoryOverlay() {}
 
 // 需要新加界面的动态函数
-void drawChoiceOverlay();
+void drawChoiceOverlay() ;
 void drawBattleOverlay();
-void drawShopOverlay();
+void drawShopOverlay() ;
 void drawBlessingOverlay();
 void drawWitchOverlay();
 void drawSmithOverlay();
