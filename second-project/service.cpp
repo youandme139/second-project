@@ -127,16 +127,25 @@ const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",16,1,{ { L"最好的�
   { L"墓场鬼魂",40,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,10 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
 
 
-const Stageinfo n_stages[STAGE_COUNT] = { { L"儿时秋千",L"面对的第一只敌人,先熟悉游戏玩法",STAGE_SMALL,0},
- { L"巡逻守卫",L"巡逻兵在这里巡逻",STAGE_SMALL,1},
- { L"旧货摊",L"未预料到的商店，或许可以补充物资",STAGE_SHOP,0},
- { L"林间小径",L"伐木工认为你对他的劳动果实别有所图",STAGE_SMALL,2},
- {L"古树泉眼",L"终于有一个歇脚的地方了，暂时整顿片刻",STAGE_REWARD,0},
- { L"荆棘之地",L"你来到了荆棘骑士的领地，小心他的斩击！",STAGE_SMALL,3},
- { L"参天枯木",L"一颗衰败的古树，古树里有会说话猫头在招呼你",STAGE_SHOP,0},
- { L"月下祭台",L"或许是鬼魂的祭品，不过劳累的你已经顾不得什么了",STAGE_REWARD,0},
- { L"阴森墓场",L"鬼魂拦住了你并且要你带他去找妈妈",STAGE_BOSS,4},
-            }; //注意顺序
+const Stageinfo n_stages[STAGE_COUNT] = {
+    // 原有 0~8 保留
+    { L"儿时秋千", L"面对的第一只敌人,先熟悉游戏玩法", STAGE_SMALL, 0 },
+    { L"巡逻守卫", L"巡逻兵在这里巡逻", STAGE_SMALL, 1 },
+    { L"旧货摊", L"未预料到的商店，或许可以补充物资", STAGE_SHOP, 0 },
+    { L"林间小径", L"伐木工认为你对他的劳动果实别有所图", STAGE_SMALL, 2 },
+    { L"古树泉眼", L"终于有一个歇脚的地方了，暂时整顿片刻", STAGE_REWARD, 0 },
+    { L"荆棘之地", L"你来到了荆棘骑士的领地，小心他的斩击！", STAGE_SMALL, 3 },
+    { L"参天枯木", L"一颗衰败的古树，古树里有会说话猫头在招呼你", STAGE_SHOP, 0 },
+    { L"月下祭台", L"或许是鬼魂的祭品，不过劳累的你已经顾不得什么了", STAGE_REWARD, 0 },
+    { L"阴森墓场", L"鬼魂拦住了你并且要你带他去找妈妈", STAGE_BOSS, 4 },
+
+    { L"女巫的夜摊", L"女巫在夜里摆摊，出售一些稀奇古怪的东西", STAGE_WITCH, 0 },
+    { L"铁匠铺", L"花金币，把用顺手的卡牌再打磨一遍", STAGE_SMITH, 0 },
+    { L"潘多拉魔盒", L"用一部分自己，换一份不属于人的祝福", STAGE_PANDORA, 0 },
+    { L"回血池", L"月光落在水面上，伤口正一点点合拢", STAGE_HEALPOOL, 0 },
+    { L"绷带", L"林间小屋里，只找到一条旧绷带", STAGE_BANDAGE, 0 },
+    { L"藏着一张卡的旧木箱", L"草丛里传来一声轻响，像是有人留了一张卡牌", STAGE_GIFT, 0 },
+}; //注意顺序
 const int startCards[CLASS_COUNT][HAND_INIT] = {  {0,0,0,0,0,5,6,7},  // 骑士卡组
   { 0,0,0,0,0,5,6,7 },            
   { 0,0,0,0,0,5,6,7 },}; //记录每个职业的初始牌组：卡牌下标(n_cards数组)
@@ -461,7 +470,7 @@ void chooseStage(int index) {
     case STAGE_PANDORA:  n_page = PAGE_PANDORA; break;
     case STAGE_HEALPOOL: n_page = PAGE_HEALPOOL; break;
     case STAGE_BANDAGE:  n_page = PAGE_BANDAGE; break;
-    case STAGE_GIFT:     break;
+    case STAGE_GIFT:     n_page = PAGE_GIFT;    break;
     case STAGE_SMALL:
     case STAGE_BOSS:
     

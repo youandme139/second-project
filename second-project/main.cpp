@@ -1,6 +1,8 @@
-﻿#include "view.h"
+﻿#define _WIN32_WINNT 0x0601
+#define WINVER 0x0601
+#include "view.h"
 #include "service.h"
-
+#include <Windows.h>
 
 int main() {
     /*大致思路：利用, initgraph, serviceinit初始化资源
@@ -11,8 +13,33 @@ int main() {
 
 
     */
-   
+    SetProcessDPIAware();
+    initgraph(1800, 900);
+    setbkcolor(RGB(15, 25, 35));
+    setbkmode(TRANSPARENT);
+    serviceInit();
+    Loadimages();
+    BeginBatchDraw();
+    bool running = true;
+    while (running && IsWindow(GetHWnd())) {
+        ExMessage msg;
+        while (peekmessage(&msg, EX_MOUSE)) {
+            if (msg.message == WM_LBUTTONDOWN) {
+                if (!handleclick(msg.x, msg.y)) {
+                    running = false;
+                }
+
+            }
 
 
+        }
+        if (!running)break;
+        judgebattlemusic();
+        drawpage();
+        Sleep(200);
+    }
+    stopbattlemusic();
+    EndBatchDraw();
+    closegraph();
     return 0;
 }

@@ -481,7 +481,7 @@ bool handleclick(int x, int y) {
             return true;
         }
         if (inside(makerect(1050, 320, 630, 64), x, y)) {
-            startGame();
+            startGame(); //读档
             return true;
         }
         if (inside(makerect(1365, 392, 315, 64), x, y)) {
