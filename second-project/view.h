@@ -69,4 +69,16 @@ void drawpage();
 
 bool handleclick(int x, int y);
 
+//音乐
+
+// 开始循环播放指定 MP3；volume 为 0~100，直接传游戏的 n_volume 即可
+// 成功返回 true；文件不存在、MCI 打开失败或循环命令失败时返回 false
+// const 直接传入一个指定的文件路径
+bool playBattleMusic(const std::wstring& path, int volume);
+// 停止并关闭正在播放的战斗音乐
+void stopBattleMusic();
+// 根据 当前是否在战斗页面自动播放或停止，并同步音量
+// 建议在每次页面变化后或主循环里调用一次，不会每帧重新从头播放
+void updateBattleMusic(bool inBattle, const std::wstring& path, int volume);
+
 

@@ -1,4 +1,6 @@
-﻿
+﻿// 让链接器自动链接 Windows 多媒体库，mciSendStringW 在 winmm.lib 中
+#pragma comment(lib, "winmm.lib")
+//  mci为windows多媒体的多媒体播放接口
 #include "view.h"
 #include "service.h"
 #include <graphics.h>
@@ -30,14 +32,14 @@ IMAGE n_pageimage[PAGE_COUNT]; //下标记得对应service里的页面数组里�
 IMAGE n_cardimage[CARD_COUNT];
 IMAGE n_enemyimage;
 static const wchar_t* CARD_FILES[CARD_COUNT] = {
-    L"card0.png",   // 0 普通攻击/刺伤
-    L"card1.png",   // 1 圆盾
-    L"card2.png",   // 2 神圣攻击
-    L"card3.png",   // 3 穿刺攻击
-    L"card4.png",   // 4
-    L"card5.png",   // 5
-    L"card6.png",   // 6 
-    L"card7.png",   // 7
+   L"card0.png",   // 0
+    L"card0.png",   // 1
+    L"card0.png",   // 2
+    L"card0.png",   // 3
+    L"card0.png",   // 4
+    L"card1.png",   // 5 圆盾
+    L"card2.png",   // 6 神圣攻击
+    L"card0.png"    // 7
 };
 const wchar_t* PAGE_FILE[PAGE_COUNT] = {
 L"menu.png",
@@ -56,10 +58,12 @@ L"bandage.png",
  L"gift.png",  
 L"win.png",  // 如果是普通战斗胜利页
 L"team.png",
-L"defeat.png"
+L"defeat.png",
+L"help.png",
+L"pause.png"
 };                        //页面素材路径(记得用宽字符)
 
-extern const wchar_t* MUSIC_FILE = L"";  //音乐素材路径
+extern const wchar_t* MUSIC_FILE = L"setpicture\\music\\battle_music.mp3";  //音乐素材路径
 int n_battlemusicstate = 0;       //0:未播放  1:正在播放
 
 //====================
@@ -193,8 +197,9 @@ bool Loadimages() {
 	}
     for (int i = 0; i < CARD_COUNT;++i) {
 		std::wstring path = L"setpicture\\cards\\" + std::wstring(CARD_FILES[i]);
-		loadimage(&(n_cardimage[i]), path.c_str());
+		loadimage(&(n_cardimage[i]), path.c_str(),160, 246, true);
     }
+    loadimage(&n_enemyimage, L"setpicture\\stages\\enemy.png", 220, 440, true);
     return true;
 }
 
@@ -205,29 +210,190 @@ bool Loadimages() {
 //===================
 
 
-//负责人：小卢
-bool startbattlemusic(std::wstring& path) {
-    /*
+//zjay
 
-    功能：打开音乐，设置音量并循环播放（进入战斗时按当时的n_volume设置音乐音量）
-    */
-    return 1;
+//      给要播放的音乐起一个别名battle_music_bgm
+const wchar_t* BATTLE_MUSIC = L"battle_music_bgm";
+
+//      MCI 打开失败时保持 false
+bool g_battleMusicOpen = false;
+
+// 记录上一次成功设置给 MCI 的音量，-1 表示还没有设置过
+int g_battleMusicVolume = -1;
+
+
+// 设置音量
+void applyBattleMusicVolume(int volume)
+{
+    int safeVolume = volume;        // 上一次成功设置的音乐
+    if (safeVolume < 0) safeVolume = 0;
+    if (safeVolume > 100) safeVolume = 100; // 游戏中的音效是0~100而mci中的音乐是0到1000我们设置
+    // 避免重复发送没有必要的mci指令
+    if (!g_battleMusicOpen || g_battleMusicVolume == safeVolume) return;
+    // 
+    std::wstring command = //       设置打开命令
+        L"setaudio " + std::wstring(BATTLE_MUSIC) + // 设置音量参数 用宽字符拼接
+        L" volume to " + std::to_wstring(safeVolume * 10);// 设置音量大小
+    //播放音乐函数先转换成c风格的字符串传入，
+    if (mciSendStringW(command.c_str(), nullptr, 0, nullptr) == 0) {// 这里不返回文字不设置文字长度 不需要回调
+        g_battleMusicVolume = safeVolume;               // 0表示设置成功
+    }
 }
 
-void stopbattlemusic() {
-    /*
 
-    功能：停止音乐
-    */
+/* 调用时机：进入战斗时调用一次，或者交给 updateBattleMusic 自动判断。重复调用时会先关闭上一次的
+ *         战斗音乐，避免同一首音乐叠着播放
+ */
+bool playBattleMusic(const std::wstring& path, int volume)
+{
+    // 先关掉上一次打开的战斗音乐，保证同一时间只有一份 BGM
+    stopBattleMusic();
+
+    // 路径不存在时直接返回，避免把无效路径交给 MCI
+
+    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) return false;
+
+    // 把相对路径转成绝对路径，MCI 的命令中路径要放在双引号里。
+    wchar_t fullPath[4096];// 建立一个宽字符的数组
+    DWORD length = GetFullPathNameW(path.c_str(), 4096, fullPath, nullptr); //把文件的路径放进字符数组中
+    if (length == 0 || length >= 4096) return false;
+
+    std::wstring command =       //设置接受命令                                   
+        L"open \"" + std::wstring(fullPath) + L"\" type mpegvideo alias " +
+        BATTLE_MUSIC;                                         // 以mpeg类型的设备来打开
+    if (mciSendStringW(command.c_str(), nullptr, 0, nullptr) != 0) return false; // 发送打开命令
+
+    g_battleMusicOpen = true;
+    g_battleMusicVolume = -1; //一开始没有设置打开音量
+    applyBattleMusicVolume(volume); // 设置音量大小
+
+    //    发送重复播放命令
+    command = L"play " + std::wstring(BATTLE_MUSIC) + L" repeat";
+    if (mciSendStringW(command.c_str(), nullptr, 0, nullptr) != 0) {
+        stopBattleMusic();
+        return false;
+    }
+    return true;
 }
 
-void judgebattlemusic() {
-    /*
 
-    功能：根据n_page 决定进入/离开战斗时启动或停止音乐
-    */
+//调用时机：离开战斗页面、退出游戏或需要停止音乐时都可以调用。即使当前没有音乐，函数也会安全返回
 
+void stopBattleMusic()
+{
+    if (!g_battleMusicOpen) return;
+    //发送接受命令
+    std::wstring command = L"stop " + std::wstring(BATTLE_MUSIC);
+    mciSendStringW(command.c_str(), nullptr, 0, nullptr); //接受发送命令
+
+    command = L"close " + std::wstring(BATTLE_MUSIC);// 关闭当前设备
+    mciSendStringW(command.c_str(), nullptr, 0, nullptr);
+
+    g_battleMusicOpen = false;
+    g_battleMusicVolume = -1;
 }
+
+
+//音量等弹窗是否保留音乐，
+//   如果希望暂停时音乐继续，暂停页也应传 true。
+
+void updateBattleMusic(bool inBattle, const std::wstring& path, int volume)
+{                           // 这个参数表示当前也是否为战斗页面
+    if (inBattle) {
+        if (!g_battleMusicOpen) {
+            //根据 inBattle 的值自动管理战斗音乐。inBattle 为 true 时，如果音乐还没开始就调用
+            //    playBattleMusic 打开并循环；如果已经在播放，就只同步音量，不会每一帧都重新开始
+            //    inBattle 为 false 时，如果音乐正在播放就调用 stopBattleMusic 停止
+            playBattleMusic(path, volume);
+        }
+        else {
+            applyBattleMusicVolume(volume);
+        }
+    }
+    else if (g_battleMusicOpen) {
+        stopBattleMusic();
+    }//调用时机：每个页面变化点或主循环里调用一次即可，不需要在各页面手动记“现在有没有音乐”。
+}
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+/////////////
+//出牌音效和受击音效
+////////////
+// 出牌音效和受击音效使用独立别名，二者可以同时播放，也不会打断战斗音乐
+static const wchar_t* SFX_CARD_ALIAS = L"sfx_card_play";
+static const wchar_t* SFX_HIT_ALIAS = L"sfx_hit";
+static const wchar_t* SFX_CARD_FILE = L"setpicture\\music\\sfx_card_play.wav";
+static const wchar_t* SFX_HIT_FILE = L"setpicture\\music\\sfx_button_click.wav"; // 暂用短促的点击音作为受击音效
+// 负责人：散落
+
+// 播放一次短音效；失败时只返回 false，不影响游戏流程
+static bool playSfx(const wchar_t* alias, const wchar_t* path, int volume)
+{
+    if (alias == nullptr || path == nullptr) {
+        return false;
+    }
+    //GetFileAttributesW() 用来检查这个路径有没有对应的文件。
+    //如果文件不存在、路径无效，就返回 INVALID_FILE_ATTRIBUTES，函数直接返回 false。
+    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) {
+        return false;
+    }
+    //因为调用时可能传的是相对路径，所以这里先把它转换成完整的绝对路径，保存在 fullPath 这个宽字符数组里。
+    //GetFullPathNameW 是 Windows 的宽字符版本，路径按 Unicode 处理。
+    //4096 是缓冲区能放的最大字符数。
+    //length == 0 表示转换失败。
+    //length >= 4096 表示缓冲区不够大，也视为失败，避免路径被截断。
+    wchar_t fullPath[4096];
+    DWORD length = GetFullPathNameW(path, 4096, fullPath, nullptr);        //typedef unsigned long       DWORD;
+    if (length == 0 || length >= 4096) {
+        return false;
+    }
+
+    // 同名音效可能还在播放，先关闭上一次打开的设备，再从开头播放本次音效
+    //因为 MCI 的设备用别名管理。
+    // 假如上一次的出牌音效还在播放，
+    // 就用同一个别名再次 open，会冲突。
+    // 先关闭旧设备，再重新打开，就能实现“再次点击时从头播放”。
+    std::wstring command = L"close " + std::wstring(alias);  //close sfx_card_play
+    mciSendStringW(command.c_str(), nullptr, 0, nullptr);
+
+    //open "C:\...\assets\audio\sfx_card_play.wav" type mpegvideo alias sfx_card_play
+    command = L"open \"" + std::wstring(fullPath) + L"\" type mpegvideo alias " + alias;
+    //mciSendStringW() 返回 0 表示成功，非 0 表示失败。例如文件损坏、格式不支持、设备无法打开时，这里直接返回 false。
+    if (mciSendStringW(command.c_str(), nullptr, 0, nullptr) != 0) {
+        return false;
+    }
+    //限制音量并转换成 MCI 的音量范围
+    //游戏里的音量 n_volume 是 0～100，但 MCI 的音量范围是 0～1000，所以要乘以 10。
+    //代码写成 (std::max)(...) 和 (std::min)(...) 加括号，是为了避开 <windows.h> 里的 max/min 宏。
+    // Windows 的宏会让 std::max(...) 编译出错，加括号后就不会被当成宏。
+    int safeVolume = (std::max)(0, (std::min)(volume, 100));
+    command = L"setaudio " + std::wstring(alias) + L" volume to " + std::to_wstring(safeVolume * 10);
+    mciSendStringW(command.c_str(), nullptr, 0, nullptr);
+
+    command = L"play " + std::wstring(alias);
+    if (mciSendStringW(command.c_str(), nullptr, 0, nullptr) != 0) {
+        command = L"close " + std::wstring(alias);
+        mciSendStringW(command.c_str(), nullptr, 0, nullptr);
+        return false;
+    }
+    return true;
+} // 负责人：散落
+
+// 播放出牌音效
+static void playCardSfx()
+{
+    playSfx(SFX_CARD_ALIAS, SFX_CARD_FILE, n_volume);
+} // 负责人：散落
+
+// 播放受击音效
+static void playHitSfx()
+{
+    playSfx(SFX_HIT_ALIAS, SFX_HIT_FILE, n_volume);
+} /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// 负责人：散落
+
+
+
 
 //=======================
 //绘制页面文字
@@ -357,8 +523,15 @@ rect cardrect(int i, int count) {
     drawBattleOverlay()绘制卡牌；
     handleclick()判断点中了哪张手牌；
  */
-    rect a;
-    return a;
+    const int w = 160;
+    const int h = 246;
+    const int step = 140;
+
+    int total = w + (count - 1) * step;
+    if (count <= 0) total = 0;
+
+    int start = (1800 - total) / 2;
+    return makerect(start + i * step, 600, w, h);
 }
 
 rect messageokrect() {
@@ -516,12 +689,79 @@ HP 血条填充；
 
 
 */
+    int playerMaxHp = n_battle.player.maxHp();
+    int playerHp = n_battle.player.hp();
+    std::wstring playerName = n_battle.player.name();
+    std::wstring classTag = n_classes[n_classIndex].tag ? n_classes[n_classIndex].tag : L"";
+    std::wstring hpText = std::to_wstring(playerHp) + L" / " + std::to_wstring(playerMaxHp);
+    std::wstring shieldText = L"护盾 " + std::to_wstring(n_battle.player.block());
+    std::wstring turnText = L"第 " + std::to_wstring(n_battle.turn) + L" 回合";
+    std::wstring endText = L"结束回合";
+
+    drawtext(160, 32, playerName, 32, textshin, true);
+    if (!classTag.empty()) {
+        drawtext(450, 40, classTag, 20, text, false);
+    }
+    drawtext(450, 68, hpText, 28, text, true);
+    drawtext(160, 98, shieldText, 18, text, false);
+
+    if (playerMaxHp > 0) {
+        int barWidth = 260;
+        int fillWidth = barWidth * playerHp / playerMaxHp;
+        setfillcolor(RGB(210, 185, 130));
+        solidrectangle(160, 71, 160 + fillWidth, 84);
+    }
+
+    drawtext(820, 46, turnText, 26, textshin, true);
+
+    rect enemyRect = makerect(1060, 140, 300, 100);
+    (void)enemyRect;
+    drawCharacterStatus(n_battle.enemy, 1060, 130, 30);
+
+    if (imagetrue(n_enemyimage)) {
+        putimage(1320, 150, &n_enemyimage);
+    }
+    std::wstring apLabel = L"行动力";
+    std::wstring apText = std::to_wstring(n_battle.player.ap()) + L"/"
+        + std::to_wstring(n_battle.player.maxAP());
+    drawtext(80, 772, apLabel, 18, text, false);
+    drawtext(88, 800, apText, 26, text, true);
+
+    std::wstring deckText = L"牌库 " + std::to_wstring(cardsdeck.size());
+    std::wstring discardText = L"弃牌 " + std::to_wstring(discard.size());
+    drawtext(205, 801, deckText, 18, text, false);
+    drawtext(1610, 812, discardText, 18, text, false);
+
+    drawbutton(makerect(1500, 730, 220, 70), endText, 24);
+
+    for (int i = 0; i < n_battle.handcount; ++i) {
+        int cardIndex = n_battle.hand[i];
+        if (cardIndex < 0 || cardIndex >= CARD_COUNT) continue;
+        rect r = cardrect(i, n_battle.handcount);
+        putimage(r.x, r.y, &n_cardimage[cardIndex]);
+    }
 }
 void drawmessagepage() {
 /*
 功能：
 绘制整个PAGE_MESSAGE弹窗页面(打完boss后的弹窗)
 */
+    showPrototypePage(PAGE_BATTLE);
+
+    setfillcolor(RGB(15, 30, 40));
+    solidrectangle(500, 240, 1300, 660);
+    setlinecolor(textshin);
+    setlinestyle(PS_SOLID, 3);
+    rectangle(500, 240, 1300, 660);
+
+    std::wstring title = n_messageTitle.empty() ? L"提示" : n_messageTitle;
+    std::wstring body = n_messageText.empty() ? L"" : n_messageText;
+    std::wstring ok = L"返回主菜单";
+    drawbutton(makerect(500, 280, 800, 70), title, 40);
+    if (!body.empty()) {
+        drawbutton(makerect(540, 365, 720, 90), body, 24);
+    }
+    drawbutton(messageokrect(), ok, 24);
 }
 
 
@@ -596,17 +836,25 @@ bool handleclick(int x, int y) {
             showTeampage();
             return true;
         }
-        if (inside(makerect(1050, 474, 310, 64), x, y)) {
+        if (inside(makerect(1050, 500, 310, 64), x, y)) {
             showVolumePage();
             return true;
         }
         if (inside(makerect(1050, 604, 630, 80), x, y)) {
             return false;
         }
+        if (inside(makerect(1050, 392, 310, 70), x, y)) {
+            showHelpPage();
+            return true;
+        }
         return true;
     case PAGE_CLASS:
         return true;
     case PAGE_CHOICE:
+        if (inside(makerect(1650, 20, 100, 80), x, y)) {
+            showPausePage();
+            return true;
+        }
         for (int i = 0; i < 3; ++i) {
             if (inside(makerect(80 + i * 558, 188, 520, 328), x, y)) {
                 chooseStage(i);
@@ -616,18 +864,25 @@ bool handleclick(int x, int y) {
         return true;
     case PAGE_VOLUME:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
-            showMenu();
+            returnFromVolume();
             return true;
         }
         if (inside(makerect(1250, 736, 180, 60), x, y)) {
-            showMenu();
+            returnFromVolume();
             return true;
         }
         return true;
     case PAGE_BATTLE:
+        //展示暂停++
+        if (inside(makerect(1650, 20, 100, 80), x, y)) {
+            showPausePage();
+            return true;
+        }
         for (int i = n_battle.handcount - 1; i >= 0; --i) {
             if (inside(cardrect(i, n_battle.handcount), x, y)) {
                 playCard(i);
+                playCardSfx();
+                playHitSfx();
                 return true;
             }
         }
@@ -662,22 +917,55 @@ bool handleclick(int x, int y) {
             return true;
         }
         return true;
+
+        //++
+    case PAGE_PAUSE:
+        if (inside(makerect(620, 395, 560, 75), x, y)) {
+            resumeGame();
+            return true;
+        }
+        if (inside(makerect(595, 480, 290, 70), x, y)) {
+            showVolumePage();
+            return true;
+        }
+        if (inside(makerect(905, 480, 295, 70), x, y)) {
+            showHelpPage();
+            return true;
+        }
+        if (inside(makerect(620, 555, 560, 65), x, y)) {
+            showMenu();
+            return true;
+        }
+        if (inside(makerect(750, 625, 300, 50), x, y)) {
+            return false; // 直接退出
+        }
+        return true;
     case PAGE_TEAM:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
             showMenu();
             return true;
         }
         return true;
+
+        //全部都还只实现返回按钮
     case PAGE_SHOP:
     case PAGE_BLESSING:
     case PAGE_WITCH:
     case PAGE_SMITH:
     case PAGE_PANDORA:
     case PAGE_HEALPOOL:
+
     case PAGE_BANDAGE:
     case PAGE_GIFT:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
             showChoicepage();
+            return true;
+        }
+        return true;
+    //++
+    case PAGE_HELP:
+        if (inside(makerect(64, 32, 168, 56), x, y)){
+            returnFromHelp();
             return true;
         }
         return true;

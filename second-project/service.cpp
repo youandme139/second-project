@@ -163,6 +163,8 @@ int n_choiceStages[3] = {/*写stages数组中的下标 */0,1,2 }; //三选一界
 std::wstring n_messageTitle; //弹窗标题
 std::wstring n_messageText;  //弹窗正文
 Page n_messageBack = PAGE_MENU; //此界面结束后将要返回的界面
+Page n_helpBack = PAGE_MENU;
+Page n_volumeBack = PAGE_MENU;
 Battlestatus n_battle;  //战斗状态
 
 std::vector<int>cardsdeck; //牌库
@@ -350,6 +352,8 @@ void serviceInit() {
 */
     std::srand(static_cast<unsigned>(std::time(nullptr)));//选择商店和奖励变体时用
 	n_page = PAGE_MENU;
+    n_helpBack = PAGE_MENU;
+    n_volumeBack = PAGE_MENU;
     n_classIndex = 0;
     n_volume = 50;
     n_defeated = 0;
@@ -366,6 +370,9 @@ void showClassPage() {
 
 //将当前页面切换为音量页 PAGE_VOLUME
 void showVolumePage() {
+    if (n_page != PAGE_VOLUME) {
+        n_volumeBack = n_page;
+    }
 	n_page = PAGE_VOLUME;
 }
 
@@ -384,6 +391,44 @@ void showTeampage() {
 void showChoicepage() {
     n_page = PAGE_CHOICE;
 
+}
+
+//帮助页面++
+void showHelpPage() {
+    if (n_page != PAGE_HELP) {
+        n_helpBack = n_page;
+    }
+    n_page = PAGE_HELP;
+}
+void returnFromHelp() {
+    if (n_helpBack >= PAGE_MENU && n_helpBack < PAGE_COUNT) {
+        n_page = n_helpBack;         //也就是说如果n_volumeback没有更新的话就说明在主菜单
+    }
+    else {
+        n_page = PAGE_MENU;
+    }
+}
+
+
+//暂停界面++
+void showPausePage() {
+    if (n_page == PAGE_BATTLE) {
+        n_page = PAGE_PAUSE;
+    }
+}
+
+void resumeGame() {
+    if (n_page == PAGE_PAUSE) {
+        n_page = PAGE_BATTLE;//这里不能重新调用 startBattle,否则会重置战斗
+    }
+}
+void returnFromVolume() {
+    if (n_volumeBack >= PAGE_MENU && n_volumeBack < PAGE_COUNT) {
+        n_page = n_volumeBack;         //也就是说如果n_volumeback没有更新的话就说明在主菜单
+    }
+    else {
+        n_page = PAGE_MENU;
+    }
 }
 
 

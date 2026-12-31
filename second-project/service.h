@@ -39,6 +39,8 @@ enum Page {
     PAGE_VICTORY,    // 如果是普通战斗胜利页
     PAGE_TEAM,      //团队展示
     PAGE_DEFEAT,      //失败界面
+    PAGE_HELP,
+    PAGE_PAUSE,
     PAGE_COUNT       // 页面总数，放最后
 
 };
@@ -209,6 +211,9 @@ extern std::wstring n_messageText;  // 弹窗内容
 extern Page n_messageBack;          // 弹窗点“确定”后回到哪一页
 extern Battlestatus n_battle;    //战斗状态
 
+//服务于暂停界面的设置和退出以及帮助页的退出
+extern Page n_helpBack;    // 帮助页返回目标
+extern Page n_volumeBack;  // 设置页返回目标
 
 //静态数据(辅助view)
 extern const CLASSinfo n_classes[CLASS_COUNT];
@@ -246,3 +251,12 @@ void continueaftervictory(); //小怪胜利后的继续赶路
 //战斗时函数
 void playCard(int handIndex);  //打出手牌下标
 void endTurn();                //结束回合
+
+
+
+
+void showHelpPage();       // 打开帮助
+void showPausePage();      // 打开暂停
+void resumeGame();         // 暂停页“继续游戏”
+void returnFromHelp();     // 帮助页返回
+void returnFromVolume();   // 设置页返回
