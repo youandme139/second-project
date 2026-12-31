@@ -27,7 +27,7 @@ enum Page {
     PAGE_BATTLE,     //战斗界面
     PAGE_VOLUME,     //音量设置界面
 
-    PAGE_MESSAGE,    //通用弹框
+    PAGE_MESSAGE,    //boss战胜利弹框
     PAGE_SHOP,        //商店
     PAGE_BLESSING,    //祝福
     PAGE_WITCH,       //女巫
@@ -36,12 +36,12 @@ enum Page {
     PAGE_HEALPOOL,    //回血池
     PAGE_BANDAGE,     //绷带
     PAGE_GIFT,        //旧木箱
-    PAGE_VICTORY,    // 如果是普通战斗胜利页
+    PAGE_VICTORY,    // 战斗胜利
     PAGE_TEAM,      //团队展示
     PAGE_DEFEAT,      //失败界面
-    PAGE_HELP,
-    PAGE_PAUSE,
-    PAGE_COUNT       // 页面总数，放最后
+    PAGE_HELP,       //帮助界面
+    PAGE_PAUSE,      //暂停界面
+    PAGE_COUNT       // 页面总数
 
 };
 
@@ -112,7 +112,7 @@ public:
     //有参构造对象
        //"wstring用来创建宽字符串对象"
     Character(const std::wstring& name = L"", int maxHP = 0);
-    //虚析构(防止基类指针不释放派生类对象)
+    //纯虚析构(防止基类指针不释放派生类对象)
     virtual ~Character() = 0;
     //---------获取信息----------
     //返回名称
@@ -127,11 +127,11 @@ public:
     int maxHp() const {
         return m_maxHP;
     }
-    //返回护盾至
+    //返回护盾值
     int block() const {
         return m_block;
     }
-    //判断死了没
+    //判断
     bool isDead() const {
         return m_hp <= 0;
     }

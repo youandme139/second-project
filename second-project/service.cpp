@@ -24,10 +24,13 @@ static std::mt19937 rng(static_cast<unsigned>(std::time(nullptr)));
 */
 Character::Character(const std::wstring& name, int maxHp) : m_name(name), m_hp(std::max(1, maxHp)), m_maxHP(std::max(1, maxHp)), m_block(0) {}
 
-void Character::gainBlock(int n) {  m_block += n;}
+void Character::gainBlock(int n) {    
+    m_block += n;
+}
 // 加护盾
     // 收到伤害先扣护盾，当护盾扣完再扣血 返回实际扣的血量
-int Character::takeDamage(int n) {  if (isDead())return 0;
+int Character::takeDamage(int n) {  
+  if (isDead())return 0;
   int absorbe =0;
   if (n > m_block)absorbe = m_block;
   else absorbe = n;
@@ -35,16 +38,18 @@ int Character::takeDamage(int n) {  if (isDead())return 0;
   // 计算超出护盾的伤害
   int loss = n - absorbe;
   m_hp -= loss;
-  return loss;}  // 扣血   返回实际治疗血量
+  return loss;
+}  // 扣血   返回实际治疗血量
 
 
-int Character::heal(int n) {  if (isDead())return 0;
+int Character::heal(int n) {if(isDead())return 0;
   int t = 0;
   if (n + m_hp > m_maxHP)t= (m_maxHP - m_hp);
   else t= n;
   m_hp += t;
 
-  return t;}
+  return t;
+}
 
 Character::~Character() = default;
 
@@ -52,19 +57,23 @@ Player::Player() : Character(), m_ap(0), m_maxAP(1) {}// 这俩个ap是行动力
 
 Player::Player(const std::wstring& name, int maxHp, int maxAp) : Character(name, maxHp),m_ap(std::max(1, maxAp)),m_maxAP(std::max(1, maxAp)) {}
     // 增加行动力，不能超过玩家最大行动力的上限，当有卡牌或者祝福的效果为增加行动力时可以调用
-void Player::addAP(int n) {     int t = 0;
+void Player::addAP(int n) {
+    int t = 0;
      if (n + m_ap > m_maxAP)t = m_maxAP - m_ap;
      else t = n;
-     m_ap += t;}
+     m_ap += t;
+}
 
 void Player::spendAP(int n) {  int t=(m_ap-n);
   if (t < 0)m_ap = 0;
   else m_ap -= n;
 }
  // 玩家状态显示：职业    生命值 护盾 行动力。
-std::wstring Player::statusline(){return m_name+L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
+std::wstring Player::statusline(){
+    return m_name+L"\n生命：" + std::to_wstring(m_hp) + L"/" + std::to_wstring(m_maxHP)
         + L"    护盾：" + std::to_wstring(m_block)
-        + L"\n行动力：" + std::to_wstring(m_ap) + L"/" + std::to_wstring(m_maxAP);}
+        + L"\n行动力：" + std::to_wstring(m_ap) + L"/" + std::to_wstring(m_maxAP);
+}
 
 
    // 参数：      敌人的消息：名字 最大血量 招式数量
@@ -120,15 +129,14 @@ const CARDinfo n_cards[CARD_COUNT] = { // 一开始有三张普通卡 一个装�
  { L"圆盾",     L"每回合获得 3 点护盾。",     0, 0, 3, 0, 0 },
  { L"神圣攻击",     L"造成3点伤害，并回复等量生命。",  0, 3, 0,3, 0 },
  { L"穿刺攻击",     L"造成8点伤害",  0, 8, 0,0, 0 },    };
-const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",16,1,{ { L"最好的朋友",0,4 }}}, // 只会防御
-  { L"巡逻兵",20,2,{ { L"呵斥",4,0 },{ L"掠夺",0,4 }}},     //造成4点伤害和获得4点生命 
-  { L"伐木工",22,2,{{L"斧攻",6,0}, {L"脚踢",6,0}}}, 
-  { L"荆棘骑士",26,3,{ { L"缠绕",7,0 },{ L"斩击",7,0 },{L"风滚草",0,7 }}},  
-  { L"墓场鬼魂",40,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,10 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
+const Enemyinfo n_enemies[ENEMY_COUNT] = {  { L"小木匠",25,1,{ { L"最好的朋友",0,4 }}}, // 只会防御
+  { L"巡逻兵",25,2,{ { L"呵斥",4,0 },{ L"掠夺",0,4 }}},     //造成4点伤害和获得4点生命 
+  { L"伐木工",28,2,{{L"斧攻",10,0}, {L"脚踢",6,0}}}, 
+  { L"荆棘骑士",30,3,{ { L"缠绕",7,0 },{ L"斩击",12,0 },{L"风滚草",0,7 }}},  
+  { L"墓场鬼魂",35,3,{ { L"招魂",8,0 },{ L"幽灵之火",0,8 } ,{L"灵魂侵袭",8,0}}},        };   // 敌人的资料 最大生命实际招数
 
 
 const Stageinfo n_stages[STAGE_COUNT] = {
-    // 原有 0~8 保留
     { L"儿时秋千", L"面对的第一只敌人,先熟悉游戏玩法", STAGE_SMALL, 0 },
     { L"巡逻守卫", L"巡逻兵在这里巡逻", STAGE_SMALL, 1 },
     { L"旧货摊", L"未预料到的商店，或许可以补充物资", STAGE_SHOP, 0 },
@@ -324,7 +332,7 @@ static void finishbattle() {
     else {
         n_defeated++;
         refreshchoices();
-        n_page = PAGE_CHOICE;
+        n_page = PAGE_VICTORY;
     }
 }
 
@@ -355,7 +363,7 @@ void serviceInit() {
     n_helpBack = PAGE_MENU;
     n_volumeBack = PAGE_MENU;
     n_classIndex = 0;
-    n_volume = 50;
+    n_volume = 30;
     n_defeated = 0;
 	n_battle = Battlestatus{};
     lastreward = -1;
@@ -412,7 +420,7 @@ void returnFromHelp() {
 
 //暂停界面++
 void showPausePage() {
-    if (n_page == PAGE_BATTLE) {
+    if (n_page == PAGE_BATTLE || n_page == PAGE_CHOICE) {
         n_page = PAGE_PAUSE;
     }
 }
@@ -477,7 +485,7 @@ void startGame() {
    负责人：
 
    功能：
-       1. 将 g_defeated 清零
+       1. 将 n_defeated 清零
        2. 将 lastShop、lastReward 重置
        3. 调用内部 refreshchoices() 重新生成三选框的三张卡
        4. 将页面切换为 PAGE_CHOICE
@@ -543,7 +551,7 @@ void dismissMessage() {
 
 
 void continueaftervictory() {
-    
+    n_page = PAGE_CHOICE;
 }
 
 
@@ -660,6 +668,7 @@ void endTurn() {
         n_battle.enemy.gainBlock(currentMove.block);//给自己增加护甲
     }
     if (n_battle.player.isDead()) {
+        n_battle.result = -1;
         finishbattle();
         return;//如果牌库为空且弃牌堆非空，则把弃牌堆洗回牌库
     }

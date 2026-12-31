@@ -2,16 +2,16 @@
 #include "service.h"
 #include <graphics.h>
 #include <windows.h>
-#include <mmsystem.h>
+#include <mmsystem.h>//多媒体API头文件用来播放声音
 
 #include <algorithm>
 #include <string>
 //======================
 //一些文字颜色（可以再改）
 //======================
-extern const COLORREF text;
-extern const COLORREF textdim;
-extern const COLORREF textshin;
+extern const COLORREF text;    //普通字体
+extern const COLORREF textdim; //深字体
+extern const COLORREF textshin; //亮字体
 //=====================
 //页面背景和卡牌背景
 //=====================

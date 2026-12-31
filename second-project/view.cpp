@@ -30,7 +30,22 @@ const COLORREF textshin = RGB(230, 205, 140);
 IMAGE n_pageimage[PAGE_COUNT]; //下标记得对应service里的页面数组里的下标
 
 IMAGE n_cardimage[CARD_COUNT];
-IMAGE n_enemyimage;
+IMAGE n_enemyimage[ENEMY_COUNT];
+IMAGE n_enemymask[ENEMY_COUNT];
+static const wchar_t* ENEMY_FILES[ENEMY_COUNT] = {
+    L"enemy0.png",   // 小木匠
+    L"enemy1.png",   // 巡逻兵
+    L"enemy2.png",   // 伐木工
+    L"enemy3.png",   // 荆棘骑士
+    L"enemy4.png"    // 墓场鬼魂
+};
+static const wchar_t* ENEMY_MASK_FILES[ENEMY_COUNT] = {
+    L"enemy0_mask.png",
+    L"enemy1_mask.png",
+    L"enemy2_mask.png",
+    L"enemy3_mask.png",
+    L"enemy4_mask.png"
+};
 static const wchar_t* CARD_FILES[CARD_COUNT] = {
    L"card0.png",   // 0
     L"card0.png",   // 1
@@ -152,7 +167,7 @@ void drawlines(int x,int y,std::wstring& text, int size,int lineHeight, COLORREF
 	}
 }
 
-//打印角色状态(重写虚函数)
+//打印角色状态
 void drawCharacterStatus(const Character& character, int x, int y, int lineHeight) {
 /*
 功能：打印角色状态
@@ -189,7 +204,7 @@ bool Loadimages() {
      逻辑：将地址以wstring变量保存后，依次利用loadimage(&(IMAGE数组),wstring变量,x坐标,y坐标,true
            )进行加载，这样就能用IMAGE数组中的值直接putimage了
     功能：将7张背景图数组和8张卡牌图数组中写入图片地址
-    注意：由于到时候卡牌地址直接写成\\cards\\i.png 进行存，所以可以直接for循环，不用再开一个数组存地址
+   
     */
     for (int i = 0;i < PAGE_COUNT; ++i) {
         std::wstring path = L"setpicture\\stages\\" + std::wstring(PAGE_FILE[i]);
@@ -199,7 +214,13 @@ bool Loadimages() {
 		std::wstring path = L"setpicture\\cards\\" + std::wstring(CARD_FILES[i]);
 		loadimage(&(n_cardimage[i]), path.c_str(),160, 246, true);
     }
-    loadimage(&n_enemyimage, L"setpicture\\stages\\enemy.png", 220, 440, true);
+    for (int i = 0; i < ENEMY_COUNT; ++i) {
+        std::wstring path = L"setpicture\\stages\\" + std::wstring(ENEMY_FILES[i]);
+        loadimage(&(n_enemyimage[i]), path.c_str(), 220, 440, true);
+
+        std::wstring maskPath = L"setpicture\\stages\\" + std::wstring(ENEMY_MASK_FILES[i]);
+        loadimage(&(n_enemymask[i]), maskPath.c_str(), 220, 440, true);
+    }
     return true;
 }
 
@@ -459,9 +480,7 @@ void drawclasspage() { // 这个暂时没有
 }
 
 void drawchoicepage() {
-    /*
-    功能：画三选一框的所有文字
-    */
+    
     showPrototypePage(PAGE_CHOICE); // 贴图
 }
 
@@ -491,23 +510,6 @@ void drawvictorypage() {
 }
 void drawteampage() {
     showPrototypePage(PAGE_TEAM);
-}
-
-
-
-// 游戏结束弹窗 新加的
-void drawEndingScreen()
-{
-    cleardevice();
-    setbkmode(TRANSPARENT); // 透明色
-    // 3. 设字体：字高80、字宽自动、微软雅黑、粗体
-    settextstyle(80, 0, L"微软雅黑", 0, 0, FW_BOLD, false, false, false);
-    // 4. 设置文字颜色（米白色）
-    settextcolor(RGB(239, 224, 189));
-    const wchar_t* title = L"游戏结束";
-    int x = (1800 - textwidth(title)) / 2;
-    int y = (900 - textheight(title)) / 2;
-    outtextxy(x, y, title);
 }
 
 
@@ -542,8 +544,8 @@ rect messageokrect() {
 功能：返回 Boss胜利弹窗中“返回主菜单”按钮的矩形
 
 */
-    rect a;
-    return a;
+   
+return makerect(800, 540, 200, 60);
 }
 
 //------------
@@ -718,8 +720,21 @@ HP 血条填充；
     (void)enemyRect;
     drawCharacterStatus(n_battle.enemy, 1060, 130, 30);
 
-    if (imagetrue(n_enemyimage)) {
-        putimage(1320, 150, &n_enemyimage);
+    int enemyIndex = 0;
+    if (currentstage >= 0 && currentstage < STAGE_COUNT) {
+        enemyIndex = n_stages[currentstage].enemyIndex;
+    }
+    if (enemyIndex < 0 || enemyIndex >= ENEMY_COUNT) {
+        enemyIndex = 0;
+    }
+    if (!imagetrue(n_enemyimage[enemyIndex]) ||
+        !imagetrue(n_enemymask[enemyIndex])) {
+        enemyIndex = 0;
+    }
+    if (imagetrue(n_enemyimage[enemyIndex]) &&
+        imagetrue(n_enemymask[enemyIndex])) {
+        putimage(1320, 150, &n_enemymask[enemyIndex], SRCAND);
+        putimage(1320, 150, &n_enemyimage[enemyIndex], SRCPAINT);
     }
     std::wstring apLabel = L"行动力";
     std::wstring apText = std::to_wstring(n_battle.player.ap()) + L"/"
@@ -795,9 +810,13 @@ void drawpage() {
           根据n_page调用对应页面文字函数
     */
     cleardevice();
-    if (n_page == PAGE_VICTORY) {
-        drawEndingScreen();
+    if (n_page == PAGE_MESSAGE) {
+        drawmessagepage();
     }
+    else if (n_page == PAGE_VICTORY) {
+        drawvictorypage();
+    }
+ 
     else {
         showPrototypePage(n_page);
         switch (n_page) {
