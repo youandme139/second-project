@@ -321,8 +321,10 @@ void updateBattleMusic(bool inBattle, const std::wstring &path, int volume) { //
 // 出牌音效和受击音效使用独立别名，二者可以同时播放，也不会打断战斗音乐
 static const wchar_t *SFX_CARD_ALIAS = L"sfx_card_play";
 static const wchar_t *SFX_HIT_ALIAS = L"sfx_hit";
+static const wchar_t *SFX_CLICK_ALIAS = L"sfx_button_click";
 static const wchar_t *SFX_CARD_FILE = L"setpicture\\music\\sfx_card_play.wav";
 static const wchar_t *SFX_HIT_FILE = L"setpicture\\music\\sfx_button_click.wav"; // 暂用短促的点击音作为受击音效
+static const wchar_t *SFX_CLICK_FILE = L"setpicture\\music\\sfx_button_click.wav";
 // 负责人：散落
 
 // 播放一次短音效；失败时只返回 false，不影响游戏流程
@@ -385,6 +387,11 @@ static void playCardSfx() {
 // 播放受击音效
 static void playHitSfx() {
     playSfx(SFX_HIT_ALIAS, SFX_HIT_FILE, n_volume);
+}
+
+// 播放界面按钮音效
+static void playButtonSfx() {
+    playSfx(SFX_CLICK_ALIAS, SFX_CLICK_FILE, n_volume);
 } /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////// 负责人：散落
 
 //=======================
@@ -539,6 +546,8 @@ void drawChoiceOverlay() {
 关卡描述
 */
     setbkmode(TRANSPARENT);
+    std::wstring availableEvents = L"非怪物关卡目前只完成了：祭坛、泉眼、枯木、铁匠铺";
+    drawtext(600, 153, availableEvents, 20, textshin, false);
     const bool hasBg = imagetrue(n_pageimage[PAGE_CHOICE]);
 
     // 三个路线卡外框 { x, y, w, h }（按 1800x900 估算，对齐 choice.png 时只改这三行）
@@ -617,7 +626,7 @@ void drawChoiceOverlay() {
         maxAp = n_classes[n_classIndex].maxAP;
     }
 
-    int deckCount = hasRunBattle ? (static_cast<int>(cardsdeck.size() + discard.size()) + n_battle.handcount) : HAND_INIT;
+    int deckCount = runDeckCount();
 
     std::wstring hpText = std::to_wstring(curHp) + L" / " + std::to_wstring(maxHp);
     std::wstring apText = std::to_wstring(curAp) + L" / " + std::to_wstring(maxAp);
@@ -844,25 +853,31 @@ bool handleclick(int x, int y) {
     switch (n_page) {
     case PAGE_MENU:
         if (inside(makerect(1050, 220, 630, 92), x, y)) {
+            playButtonSfx();
             startGame();
             return true;
         }
         if (inside(makerect(1050, 320, 630, 64), x, y)) {
+            playButtonSfx();
             startGame(); //读档
             return true;
         }
         if (inside(makerect(1365, 392, 315, 64), x, y)) {
+            playButtonSfx();
             showTeampage();
             return true;
         }
         if (inside(makerect(1050, 500, 310, 64), x, y)) {
+            playButtonSfx();
             showVolumePage();
             return true;
         }
         if (inside(makerect(1050, 604, 630, 80), x, y)) {
+            playButtonSfx();
             return false;
         }
         if (inside(makerect(1050, 392, 310, 70), x, y)) {
+            playButtonSfx();
             showHelpPage();
             return true;
         }
@@ -871,11 +886,13 @@ bool handleclick(int x, int y) {
         return true;
     case PAGE_CHOICE:
         if (inside(makerect(1600, 20, 100, 80), x, y)) {
+            playButtonSfx();
             showPausePage();
             return true;
         }
         for (int i = 0; i < 3; ++i) {
             if (inside(makerect(80 + i * 558, 188, 520, 328), x, y)) {
+                playButtonSfx();
                 chooseStage(i);
                 return true;
             }
@@ -883,10 +900,12 @@ bool handleclick(int x, int y) {
         return true;
     case PAGE_VOLUME:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             returnFromVolume();
             return true;
         }
         if (inside(makerect(1250, 736, 180, 60), x, y)) {
+            playButtonSfx();
             returnFromVolume();
             return true;
         }
@@ -912,26 +931,31 @@ bool handleclick(int x, int y) {
         return true;
     case PAGE_MESSAGE:
         if (inside(messageokrect(), x, y)) {
+            playButtonSfx();
             dismissMessage();
             return true;
         }
         return true;
     case PAGE_VICTORY:
         if (inside(makerect(596, 645, 610, 70), x, y)) {
+            playButtonSfx();
             continueaftervictory();
             return true;
         }
         if (inside(makerect(596, 733, 610, 60), x, y)) {
+            playButtonSfx();
             showMenu();
             return true;
         }
         return true;
     case PAGE_DEFEAT:
         if (inside(makerect(600, 504, 600, 70), x, y)) {
+            playButtonSfx();
             retryBattle();
             return true;
         }
         if (inside(makerect(600, 593, 600, 60), x, y)) {
+            playButtonSfx();
             showMenu();
             return true;
         }
@@ -940,27 +964,33 @@ bool handleclick(int x, int y) {
         //++
     case PAGE_PAUSE:
         if (inside(makerect(620, 395, 560, 75), x, y)) {
+            playButtonSfx();
             resumeGame();
             return true;
         }
         if (inside(makerect(595, 480, 290, 70), x, y)) {
+            playButtonSfx();
             showVolumePage();
             return true;
         }
         if (inside(makerect(905, 480, 295, 70), x, y)) {
+            playButtonSfx();
             showHelpPage();
             return true;
         }
         if (inside(makerect(620, 555, 560, 65), x, y)) {
+            playButtonSfx();
             showMenu();
             return true;
         }
         if (inside(makerect(750, 625, 300, 50), x, y)) {
+            playButtonSfx();
             return false; // 直接退出
         }
         return true;
     case PAGE_TEAM:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             showMenu();
             return true;
         }
@@ -969,49 +999,83 @@ bool handleclick(int x, int y) {
         //全部都还只实现返回按钮
     case PAGE_BLESSING:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             showChoicepage();
             return true;
         }
         if (inside(makerect(140, 250, 480, 520), x, y)) {
+            playButtonSfx();
             chooseBlessing(0);
             return true;
         }
         if (inside(makerect(660, 250, 480, 520), x, y)) {
+            playButtonSfx();
             chooseBlessing(1);
             return true;
         }
         if (inside(makerect(1180, 250, 480, 520), x, y)) {
+            playButtonSfx();
             chooseBlessing(2);
             return true;
         }
         return true;
     case PAGE_SMITH:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             showChoicepage();
             return true;
         }
         if (inside(makerect(94, 275, 284, 470), x, y)) {
+            playButtonSfx();
             upgradeCard(0); // 普通攻击
             return true;
         }
         if (inside(makerect(400, 275, 312, 470), x, y)) {
+            playButtonSfx();
             upgradeCard(8); // 迅捷攻击
             return true;
         }
         if (inside(makerect(734, 275, 299, 470), x, y)) {
+            playButtonSfx();
             upgradeCard(5); // 圆盾
             return true;
         }
         if (inside(makerect(1055, 275, 323, 470), x, y)) {
+            playButtonSfx();
             upgradeCard(6); // 神圣攻击
             return true;
         }
         if (inside(makerect(1400, 275, 306, 470), x, y)) {
+            playButtonSfx();
             upgradeCard(7); // 穿刺攻击
             return true;
         }
         return true;
     case PAGE_SHOP:
+        if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
+            showChoicepage();
+            return true;
+        }
+        if (currentstage >= 0 && currentstage < STAGE_COUNT &&
+            std::wstring(n_stages[currentstage].name) == L"参天枯木") {
+            if (inside(makerect(610, 285, 260, 430), x, y)) {
+                playButtonSfx();
+                takeTreeCard(0);
+                return true;
+            }
+            if (inside(makerect(909, 285, 286, 430), x, y)) {
+                playButtonSfx();
+                takeTreeCard(8);
+                return true;
+            }
+            if (inside(makerect(1234, 285, 297, 430), x, y)) {
+                playButtonSfx();
+                takeTreeCard(6);
+                return true;
+            }
+        }
+        return true;
     case PAGE_WITCH:
     case PAGE_PANDORA:
     case PAGE_HEALPOOL:
@@ -1019,6 +1083,7 @@ bool handleclick(int x, int y) {
     case PAGE_BANDAGE:
     case PAGE_GIFT:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             showChoicepage();
             return true;
         }
@@ -1026,6 +1091,7 @@ bool handleclick(int x, int y) {
     //++
     case PAGE_HELP:
         if (inside(makerect(64, 32, 168, 56), x, y)) {
+            playButtonSfx();
             returnFromHelp();
             return true;
         }

@@ -242,6 +242,8 @@ void retryBattle(); // 失败后“重新挑战”
 // 事件关：森林祝福 / 铁匠铺
 void chooseBlessing(int option); // 三选一祝福，option = 0/1/2
 bool upgradeCard(int cardId); // 升级一张当前卡牌，成功返回 true
+bool takeTreeCard(int cardId); // 参天枯木：选择一张牌加入本次牌组
+int runDeckCount(); // 本次冒险当前牌组数量
 //new
 void continueaftervictory(); //小怪胜利后的继续赶路
 //战斗时函数

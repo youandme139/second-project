@@ -1,4 +1,4 @@
-﻿//--------------实现service.h函数------------------
+//--------------实现service.h函数------------------
 //   1。 数据表：职业、卡牌、敌人、关卡
 //   2. 战斗：抽牌、出牌、敌人回合、胜负
 //   3. 流程：三选框、Boss 出现、失败重试、弹窗内容
@@ -150,9 +150,9 @@ const CARDinfo n_cards[CARD_COUNT] = {
 const Enemyinfo n_enemies[ENEMY_COUNT] = {
     {L"小木匠", 25, 1, {{L"最好的朋友", 0, 4}}}, // 只会防御
     {L"巡逻兵", 25, 2, {{L"呵斥", 4, 0}, {L"掠夺", 0, 4}}}, //造成4点伤害和获得4点生命
-    {L"伐木工", 28, 2, {{L"斧攻", 10, 0}, {L"脚踢", 6, 0}}},
-    {L"荆棘骑士", 33, 3, {{L"缠绕", 7, 0}, {L"斩击", 12, 0}, {L"风滚草", 0, 7}}},
-    {L"墓场鬼魂", 36, 3, {{L"招魂", 8, 0}, {L"幽灵之火", 0, 8}, {L"灵魂侵袭", 8, 0}}},
+    {L"伐木工", 33, 2, {{L"斧攻", 10, 0}, {L"脚踢", 6, 0}}},
+    {L"荆棘骑士", 38, 3, {{L"缠绕", 7, 0}, {L"斩击", 12, 0}, {L"风滚草", 0, 7}}},
+    {L"墓场鬼魂", 45, 3, {{L"招魂", 8, 0}, {L"幽灵之火", 0, 8}, {L"灵魂侵袭", 8, 0}}},
 }; // 敌人的资料 最大生命实际招数
 
 const Stageinfo n_stages[STAGE_COUNT] = {
@@ -206,6 +206,7 @@ static int n_maxHpBonus = 0;
 static int n_maxApBonus = 0;
 static int n_normalAttackBonus = 0;
 static int n_cardUpgrade[CARD_COUNT] = {};
+static std::vector<int> n_runDeck;
 
 static void resetRunBonuses() {
     n_maxHpBonus = 0;
@@ -214,6 +215,10 @@ static void resetRunBonuses() {
     for (int &level : n_cardUpgrade) {
         level = 0;
     }
+}
+
+static void resetRunDeck() {
+    n_runDeck.assign(startCards[n_classIndex], startCards[n_classIndex] + HAND_INIT);
 }
 
 //----------------------------------------
@@ -266,8 +271,8 @@ static void pickcards(int n) {
 //重新抽三选框（注意不要重复）
 static void refreshchoices() {
     /*
-      三选框固定由“两个事件关 + 下一只小怪/Boss”组成。
-      事件关从所有非小怪/非 Boss 的关卡中随机选两个；
+      三选框由“两个已完成事件关 + 下一只小怪/Boss”组成。
+      当前只开放古树泉眼、参天枯木、月下祭台、铁匠铺；
       小怪按 n_defeated 依次推进，4 只小怪打完出 Boss。
     */
     std::vector<int> events;
@@ -279,9 +284,11 @@ static void refreshchoices() {
             monsters.push_back(i);
         } else if (n_stages[i].type == STAGE_BOSS) {
             boss = i;
-        } else {
-            events.push_back(i);
         }
+    }
+    // 当前只开放已经完成的事件关：古树泉眼、参天枯木、月下祭台、铁匠铺
+    for (int stageIndex : {4, 6, 7, 10}) {
+        events.push_back(stageIndex);
     }
 
     int first = -1;
@@ -330,7 +337,7 @@ static void startBattle(int stageindex) {
     n_battle.player = Player(std::wstring(cls.name), cls.maxHP + n_maxHpBonus, cls.maxAP + n_maxApBonus);
     n_battle.enemy = Enemy(n_enemies[stage.enemyIndex]);
     n_battle.handcount = 0;
-    cardsdeck.assign(startCards[n_classIndex], startCards[n_classIndex] + HAND_INIT);
+    cardsdeck = n_runDeck;
     discard.clear();
     std::random_device rd;
     std::mt19937 gn(rd());
@@ -389,6 +396,7 @@ void serviceInit() {
     n_pauseBack = PAGE_MENU;
     resetRunBonuses();
     n_classIndex = 0;
+    resetRunDeck();
     n_volume = 30;
     n_defeated = 0;
     n_battle = Battlestatus{};
@@ -515,6 +523,7 @@ void startGame() {
     lastshop = -1;
     lastreward = -1;
     resetRunBonuses();
+    resetRunDeck();
     refreshchoices();
     n_page = PAGE_CHOICE;
 }
@@ -559,6 +568,23 @@ bool upgradeCard(int cardId) {
 
     finishEvent();
     return true;
+}
+
+bool takeTreeCard(int cardId) {
+    if (currentstage < 0 || currentstage >= STAGE_COUNT ||
+        std::wstring(n_stages[currentstage].name) != L"参天枯木") {
+        return false;
+    }
+    if (cardId < 0 || cardId >= CARD_COUNT) {
+        return false;
+    }
+    n_runDeck.push_back(cardId);
+    finishEvent();
+    return true;
+}
+
+int runDeckCount() {
+    return static_cast<int>(n_runDeck.size());
 }
 
 void chooseStage(int index) {

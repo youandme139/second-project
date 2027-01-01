@@ -1,4 +1,81 @@
 ﻿  service.cpp
-  view.cpp
-  正在生成代码...
-  second-project.vcxproj -> D:\second-project\x64\Debug\second-project.exe
+D:\second-project\second-project\service.cpp(1,1): warning C4819: 该文件包含不能在当前代码页(936)中表示的字符。请将该文件保存为 Unicode 格式以防止数据丢失
+D:\second-project\second-project\service.cpp(87,67): error C2296: '/': 无效，因为左操作数的类型为 'const wchar_t [35]'
+D:\second-project\second-project\service.cpp(87,67): error C2297: '/': 无效，因为右操作数的类型为 'const char [32]'
+D:\second-project\second-project\service.cpp(87,105): error C2146: 语法错误: 缺少“;”(在标识符“鎶ょ浘锛”的前面)
+D:\second-project\second-project\service.cpp(87,105): error C2065: “鎶ょ浘锛”: 未声明的标识符
+D:\second-project\second-project\service.cpp(113,64): error C2296: '/': 无效，因为左操作数的类型为 'const wchar_t [35]'
+D:\second-project\second-project\service.cpp(113,64): error C2297: '/': 无效，因为右操作数的类型为 'const char [32]'
+D:\second-project\second-project\service.cpp(113,102): error C2146: 语法错误: 缺少“;”(在标识符“鎶ょ浘锛”的前面)
+D:\second-project\second-project\service.cpp(113,102): error C2065: “鎶ょ浘锛”: 未声明的标识符
+D:\second-project\second-project\service.cpp(116,91): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(117,9): error C2143: 语法错误: 缺少“)”(在“if”的前面)
+D:\second-project\second-project\service.cpp(117,9): error C2143: 语法错误: 缺少“;”(在“if”的前面)
+D:\second-project\second-project\service.cpp(118,21): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(119,9): error C2143: 语法错误: 缺少“;”(在“}”的前面)
+D:\second-project\second-project\service.cpp(121,21): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(122,9): error C2143: 语法错误: 缺少“;”(在“}”的前面)
+D:\second-project\second-project\service.cpp(134,34): error C3872: ‘U+e161’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(134,34): error C3872: ‘U+e5ca’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(134,34): error C3680: 不能将用户定义的字符串常量与不匹配的文本后缀标识符连接
+      D:\second-project\second-project\service.cpp(134,34):
+      将后缀“鎴樺＋”与后缀“楂樼敓鍛介珮鏀诲嚮锛屼富瑕佹墦缁埅鍜岃澶囨祦”连接
+  
+D:\second-project\second-project\service.cpp(134,111): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(134,6): error C3688: 文本后缀“鎴樺＋”无效；未找到文文本运算符或文本运算符模板“operator """"鎴樺＋”
+D:\second-project\second-project\service.cpp(137,2): error C2059: 语法错误:“;”
+D:\second-project\second-project\service.cpp(140,6): error C3688: 文本后缀“閫犳垚1鐐逛激瀹炽€”无效；未找到文文本运算符或文本运算符模板“operator """"閫犳垚1鐐逛激瀹炽€”
+D:\second-project\second-project\service.cpp(141,6): error C3688: 文本后缀“閫犳垚1鐐逛激瀹炽€”无效；未找到文文本运算符或文本运算符模板“operator """"閫犳垚1鐐逛激瀹炽€”
+D:\second-project\second-project\service.cpp(142,6): error C3688: 文本后缀“閫犳垚1鐐逛激瀹炽€”无效；未找到文文本运算符或文本运算符模板“operator """"閫犳垚1鐐逛激瀹炽€”
+D:\second-project\second-project\service.cpp(143,6): error C3688: 文本后缀“閫犳垚1鐐逛激瀹炽€”无效；未找到文文本运算符或文本运算符模板“operator """"閫犳垚1鐐逛激瀹炽€”
+D:\second-project\second-project\service.cpp(144,6): error C3688: 文本后缀“閫犳垚1鐐逛激瀹炽€”无效；未找到文文本运算符或文本运算符模板“operator """"閫犳垚1鐐逛激瀹炽€”
+D:\second-project\second-project\service.cpp(145,20): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(146,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(147,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(148,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(147,29): error C2064: 项不会计算为接受 1 个参数的函数
+D:\second-project\second-project\service.cpp(149,2): error C2059: 语法错误:“;”
+D:\second-project\second-project\service.cpp(151,58): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(151,6): error C3688: 文本后缀“鏈€濂界殑鏈嬪弸”无效；未找到文文本运算符或文本运算符模板“operator """"鏈€濂界殑鏈嬪弸”
+D:\second-project\second-project\service.cpp(153,42): error C3680: 不能将用户定义的字符串常量与不匹配的文本后缀标识符连接
+      D:\second-project\second-project\service.cpp(153,42):
+      将后缀“鏂ф敾”与后缀“鑴氳涪”连接
+  
+D:\second-project\second-project\service.cpp(153,65): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(153,6): error C3688: 文本后缀“鏂ф敾”无效；未找到文文本运算符或文本运算符模板“operator """"鏂ф敾”
+D:\second-project\second-project\service.cpp(154,83): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(154,83): error C2064: 项不会计算为接受 1 个参数的函数
+D:\second-project\second-project\service.cpp(156,2): error C2059: 语法错误:“;”
+D:\second-project\second-project\service.cpp(159,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(160,6): error C3688: 文本后缀“宸￠€诲叺鍦ㄨ繖閲屽贰閫”无效；未找到文文本运算符或文本运算符模板“operator """"宸￠€诲叺鍦ㄨ繖閲屽贰閫”
+D:\second-project\second-project\service.cpp(159,29): error C2064: 项不会计算为接受 1 个参数的函数
+D:\second-project\second-project\service.cpp(161,6): error C3872: ‘U+e048’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(161,6): error C3872: ‘U+e569’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(161,6): error C3872: ‘U+e18f’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(161,6): error C3872: ‘U+e219’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(161,6): error C3872: ‘U+2544’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(161,96): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(161,6): error C3688: 文本后缀“鏈鏂欏埌鐨勫晢搴楋紝鎴栬鍙互琛ュ厖鐗╄祫”无效；未找到文文本运算符或文本运算符模板“operator """"鏈鏂欏埌鐨勫晢搴楋紝鎴栬鍙互琛ュ厖鐗╄祫”
+D:\second-project\second-project\service.cpp(162,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(162,29): error C2064: 项不会计算为接受 1 个参数的函数
+D:\second-project\second-project\service.cpp(164,29): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(164,29): error C2064: 项不会计算为接受 1 个参数的函数
+D:\second-project\second-project\service.cpp(169,6): error C3872: ‘U+e641’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(169,6): error C3872: ‘U+2588’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(169,6): error C3872: ‘U+e046’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(169,121): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(169,6): error C3688: 文本后缀“濂冲帆鍦ㄥ閲屾憜鎽婏紝鍑哄敭涓€浜涚█濂囧彜鎬殑涓滆タ”无效；未找到文文本运算符或文本运算符模板“operator """"濂冲帆鍦ㄥ閲屾憜鎽婏紝鍑哄敭涓€浜涚█濂囧彜鎬殑涓滆タ”
+D:\second-project\second-project\service.cpp(170,6): error C3688: 文本后缀“鑺遍噾甯侊紝鎶婄敤椤烘墜鐨勫崱鐗屽啀鎵撶（涓€閬”无效；未找到文文本运算符或文本运算符模板“operator """"鑺遍噾甯侊紝鎶婄敤椤烘墜鐨勫崱鐗屽啀鎵撶（涓€閬”
+D:\second-project\second-project\service.cpp(171,6): error C3872: ‘U+e044’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(171,6): error C3872: ‘U+e6f4’: 标识符中不允许使用此字符
+D:\second-project\second-project\service.cpp(171,112): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(171,6): error C3688: 文本后缀“鐢ㄤ竴閮ㄥ垎鑷繁锛屾崲涓€浠戒笉灞炰簬浜虹殑绁濈”无效；未找到文文本运算符或文本运算符模板“operator """"鐢ㄤ竴閮ㄥ垎鑷繁锛屾崲涓€浠戒笉灞炰簬浜虹殑绁濈”
+D:\second-project\second-project\service.cpp(172,97): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(172,6): error C3688: 文本后缀“鏈堝厜钀藉湪姘撮潰涓婏紝浼ゅ彛姝ｄ竴鐐圭偣鍚堟嫝”无效；未找到文文本运算符或文本运算符模板“operator """"鏈堝厜钀藉湪姘撮潰涓婏紝浼ゅ彛姝ｄ竴鐐圭偣鍚堟嫝”
+D:\second-project\second-project\service.cpp(174,53): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(175,2): error C2059: 语法错误:“;”
+D:\second-project\second-project\service.cpp(347,12): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(348,5): error C2146: 语法错误: 缺少“)”(在标识符“n_page”的前面)
+D:\second-project\second-project\service.cpp(348,5): error C2146: 语法错误: 缺少“;”(在标识符“n_page”的前面)
+D:\second-project\second-project\service.cpp(361,25): error C2001: 字符串字面量中的换行符
+D:\second-project\second-project\service.cpp(362,9): error C2146: 语法错误: 缺少“;”(在标识符“n_messageTitle”的前面)
