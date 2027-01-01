@@ -28,12 +28,10 @@ int main() {
                 if (!handleclick(msg.x, msg.y)) {
                     running = false;
                 }
-
             }
-
-
         }
-        if (!running)break;
+        if (!running)
+            break;
         updateBattleMusic(n_page == PAGE_BATTLE, MUSIC_FILE, n_volume);
         drawpage();
         Sleep(200);
