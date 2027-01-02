@@ -1,4 +1,4 @@
-//--------------实现service.h函数------------------
+﻿//--------------实现service.h函数------------------
 //   1。 数据表：职业、卡牌、敌人、关卡
 //   2. 战斗：抽牌、出牌、敌人回合、胜负
 //   3. 流程：三选框、Boss 出现、失败重试、弹窗内容
@@ -150,7 +150,7 @@ const CARDinfo n_cards[CARD_COUNT] = {
 const Enemyinfo n_enemies[ENEMY_COUNT] = {
     {L"小木匠", 25, 1, {{L"最好的朋友", 0, 4}}}, // 只会防御
     {L"巡逻兵", 25, 2, {{L"呵斥", 4, 0}, {L"掠夺", 0, 4}}}, //造成4点伤害和获得4点生命
-    {L"伐木工", 33, 2, {{L"斧攻", 10, 0}, {L"脚踢", 6, 0}}},
+    {L"伐木工", 36, 2, {{L"斧攻", 10, 0}, {L"脚踢", 6, 0}}},
     {L"荆棘骑士", 38, 3, {{L"缠绕", 7, 0}, {L"斩击", 12, 0}, {L"风滚草", 0, 7}}},
     {L"墓场鬼魂", 45, 3, {{L"招魂", 8, 0}, {L"幽灵之火", 0, 8}, {L"灵魂侵袭", 8, 0}}},
 }; // 敌人的资料 最大生命实际招数
@@ -200,6 +200,10 @@ std::vector<int> discard; //弃牌堆
 int currentstage = -1; //当前关卡(记录当前怪物是第几关)
 int lastshop = -1; //记录上一次出现的商店的下标
 int lastreward = -1; //记录上一次出现的奖励的下标
+static int n_storyIndex = 0; //战斗前剧情当前页
+static bool n_storyEnding = false; //是否在播放战斗后的结尾剧情
+static const int n_storyPageCounts[STAGE_COUNT] = {STORY_PAGE_COUNT, 8, 0, 6, 0, 9}; //第一关 9，第二关 8，第三关 6，第四关 9
+static const int n_storyEndingPageCounts[STAGE_COUNT] = {0, 0, 0, 0, 0, 8}; //第四关战斗胜利后的结尾
 
 // 一次冒险中持续生效的祝福和卡牌升级
 static int n_maxHpBonus = 0;
@@ -397,6 +401,8 @@ void serviceInit() {
     resetRunBonuses();
     n_classIndex = 0;
     resetRunDeck();
+    n_storyIndex = 0;
+    n_storyEnding = false;
     n_volume = 30;
     n_defeated = 0;
     n_battle = Battlestatus{};
@@ -524,6 +530,8 @@ void startGame() {
     lastreward = -1;
     resetRunBonuses();
     resetRunDeck();
+    n_storyIndex = 0;
+    n_storyEnding = false;
     refreshchoices();
     n_page = PAGE_CHOICE;
 }
@@ -587,6 +595,54 @@ int runDeckCount() {
     return static_cast<int>(n_runDeck.size());
 }
 
+int storyPageCount(int stageIndex) {
+    if (stageIndex < 0 || stageIndex >= STAGE_COUNT) {
+        return 0;
+    }
+    return n_storyPageCounts[stageIndex];
+}
+
+int storyPageIndex() {
+    return n_storyIndex;
+}
+
+int storyEndingPageCount(int stageIndex) {
+    if (stageIndex < 0 || stageIndex >= STAGE_COUNT) {
+        return 0;
+    }
+    return n_storyEndingPageCounts[stageIndex];
+}
+
+bool storyIsEnding() {
+    return n_storyEnding;
+}
+
+void advanceStory() {
+    if (n_page != PAGE_STORY || currentstage < 0 || currentstage >= STAGE_COUNT) {
+        return;
+    }
+    bool ending = n_storyEnding;
+    int count = ending ? storyEndingPageCount(currentstage) : storyPageCount(currentstage);
+    if (count <= 0) {
+        if (ending) {
+            n_storyEnding = false;
+            n_page = PAGE_CHOICE;
+        } else {
+            startBattle(currentstage);
+        }
+        return;
+    }
+    if (n_storyIndex + 1 < count) {
+        n_storyIndex++;
+    } else if (ending) {
+        n_storyEnding = false;
+        n_storyIndex = 0;
+        n_page = PAGE_CHOICE;
+    } else {
+        startBattle(currentstage);
+    }
+}
+
 void chooseStage(int index) {
     /*
   负责人：
@@ -633,7 +689,15 @@ void chooseStage(int index) {
         break;
     case STAGE_SMALL:
     case STAGE_BOSS:
-
+        if (storyPageCount(stageIndex) > 0) {
+            currentstage = stageIndex;
+            n_storyIndex = 0;
+            n_storyEnding = false;
+            n_page = PAGE_STORY;
+        } else {
+            startBattle(stageIndex);
+        }
+        break;
     default:
         startBattle(stageIndex);
         break;
@@ -656,7 +720,14 @@ void dismissMessage() {
 }
 
 void continueaftervictory() {
-    n_page = PAGE_CHOICE;
+    if (storyEndingPageCount(currentstage) > 0) {
+        n_storyEnding = true;
+        n_storyIndex = 0;
+        n_page = PAGE_STORY;
+    } else {
+        n_storyEnding = false;
+        n_page = PAGE_CHOICE;
+    }
 }
 
 //战斗操作

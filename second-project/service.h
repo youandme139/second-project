@@ -17,6 +17,7 @@ inline const int ENEMY_COUNT = 5; //怪物数量（暂定4个小怪+1个boss）
 inline const int HAND_COUNT = 8; //手牌上限（暂定八张）
 inline const int HAND_INIT = 8; //初始牌组（暂定八张）
 inline const int STAGE_COUNT = 15;
+inline const int STORY_PAGE_COUNT = 9;
 //枚举当前界面名称类型 0,1,2,3,4,5,6
 enum Page {
     PAGE_MENU = 0, //主菜单
@@ -39,6 +40,7 @@ enum Page {
     PAGE_DEFEAT, //失败界面
     PAGE_HELP, //帮助界面
     PAGE_PAUSE, //暂停界面
+    PAGE_STORY, //战斗前剧情页
     PAGE_COUNT // 页面总数
 
 };
@@ -237,6 +239,11 @@ void selectClass(int index); // 选中第 index 个职业，回主菜单
 void startGame(); // 对应主菜单的“开始游戏”：清空小怪进度、重置商店和奖励变体，重新抽取三张关卡卡，然后切换到三选框
 void changeVolume(int d); // 把音量增加d,然后限制在 0 到 100,View 传入 +5 或 -5
 void chooseStage(int index); // 三选框点击第 index 张卡
+void advanceStory(); // 战斗前剧情：点击推进一页
+int storyPageIndex(); // 当前剧情页下标
+int storyPageCount(int stageIndex); // 指定关卡是否有战斗前剧情
+int storyEndingPageCount(int stageIndex); // 战斗胜利后的结尾剧情页数
+bool storyIsEnding(); // 当前是否在播放战斗后的结尾剧情
 void dismissMessage(); // 弹窗点“确定”
 void retryBattle(); // 失败后“重新挑战”
 // 事件关：森林祝福 / 铁匠铺

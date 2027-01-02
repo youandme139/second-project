@@ -33,6 +33,7 @@ IMAGE n_cardimage[CARD_COUNT];
 IMAGE n_enemyimage[ENEMY_COUNT];
 IMAGE n_enemymask[ENEMY_COUNT];
 IMAGE n_treeShopImage;
+static IMAGE n_storyImages[STORY_PAGE_COUNT];
 static const wchar_t *ENEMY_FILES[ENEMY_COUNT] = {
     L"enemy0.png", // 小木匠
     L"enemy1.png", // 巡逻兵
@@ -62,7 +63,8 @@ const wchar_t *PAGE_FILE[PAGE_COUNT] = {
     L"shop.png",    L"blessing.png", L"witch.png",   L"smith.png",
     L"pandora.png", L"healpool.png", L"bandage.png", L"gift.png",
     L"win.png", // 如果是普通战斗胜利页
-   L"team.png",    L"defeat.png",   L"help.png",    L"pause.png"
+   L"team.png",    L"defeat.png",   L"help.png",    L"pause.png",
+    L"story.png"
 }; //页面素材路径(记得用宽字符)
 
 const wchar_t *MUSIC_FILE = L"setpicture\\music\\battle_music.mp3"; //音乐素材路径
@@ -779,6 +781,34 @@ void drawHealPoolOverlay() {
 }
 void drawBandageOverlay() {
 }
+
+static int n_loadedStoryStage = -1;
+static bool n_loadedStoryEnding = false;
+
+static void loadStoryImagesForStage(int stageIndex, bool ending) {
+    if (n_loadedStoryStage == stageIndex && n_loadedStoryEnding == ending) {
+        return;
+    }
+    int count = ending ? storyEndingPageCount(stageIndex) : storyPageCount(stageIndex);
+    for (int i = 0; i < count; ++i) {
+        std::wstring path = L"setpicture\\story\\story" + std::to_wstring(stageIndex) +
+                            (ending ? L"_end_" : L"_") + std::to_wstring(i + 1) + L".png";
+        loadimage(&(n_storyImages[i]), path.c_str());
+    }
+    n_loadedStoryStage = stageIndex;
+    n_loadedStoryEnding = ending;
+}
+
+void drawStoryOverlay() {
+    loadStoryImagesForStage(currentstage, storyIsEnding());
+    int index = storyPageIndex();
+    if (index < 0 || index >= STORY_PAGE_COUNT) {
+        return;
+    }
+    if (imagetrue(n_storyImages[index])) {
+        putimage(0, 0, &n_storyImages[index]);
+    }
+}
 void drawVictoryOverlay() {
 }
 
@@ -792,6 +822,7 @@ void drawSmithOverlay();
 void drawPandoraOverlay();
 void drawHealPoolOverlay();
 void drawBandageOverlay();
+void drawStoryOverlay();
 void drawVictoryOverlay();
 
 void drawpage() {
@@ -838,6 +869,9 @@ void drawpage() {
             break;
         case PAGE_VICTORY:
             drawVictoryOverlay();
+            break;
+        case PAGE_STORY:
+            drawStoryOverlay();
             break;
         default:
             break;
@@ -909,6 +943,9 @@ bool handleclick(int x, int y) {
             returnFromVolume();
             return true;
         }
+        return true;
+    case PAGE_STORY:
+        advanceStory();
         return true;
     case PAGE_BATTLE:
         //展示暂停++
