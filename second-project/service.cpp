@@ -202,8 +202,9 @@ int lastshop = -1; //记录上一次出现的商店的下标
 int lastreward = -1; //记录上一次出现的奖励的下标
 static int n_storyIndex = 0; //战斗前剧情当前页
 static bool n_storyEnding = false; //是否在播放战斗后的结尾剧情
-static const int n_storyPageCounts[STAGE_COUNT] = {STORY_PAGE_COUNT, 8, 0, 6, 0, 9}; //第一关 9，第二关 8，第三关 6，第四关 9
-static const int n_storyEndingPageCounts[STAGE_COUNT] = {0, 0, 0, 0, 0, 8}; //第四关战斗胜利后的结尾
+static Page n_storyReturnPage = PAGE_CHOICE; //剧情结束后返回的页面
+static const int n_storyPageCounts[STAGE_COUNT] = {9, 8, 0, 6, 0, 9, 0, 0, 6}; //第一关 9，第二关 8，第三关 6，第四关 9，第五关 6
+static const int n_storyEndingPageCounts[STAGE_COUNT] = {0, 0, 0, 0, 0, 8, 0, 0, 10}; //第四关 8 页，第五关 10 页
 
 // 一次冒险中持续生效的祝福和卡牌升级
 static int n_maxHpBonus = 0;
@@ -403,6 +404,7 @@ void serviceInit() {
     resetRunDeck();
     n_storyIndex = 0;
     n_storyEnding = false;
+    n_storyReturnPage = PAGE_CHOICE;
     n_volume = 30;
     n_defeated = 0;
     n_battle = Battlestatus{};
@@ -532,6 +534,7 @@ void startGame() {
     resetRunDeck();
     n_storyIndex = 0;
     n_storyEnding = false;
+    n_storyReturnPage = PAGE_CHOICE;
     refreshchoices();
     n_page = PAGE_CHOICE;
 }
@@ -626,6 +629,7 @@ void advanceStory() {
     if (count <= 0) {
         if (ending) {
             n_storyEnding = false;
+            n_storyReturnPage = PAGE_CHOICE;
             n_page = PAGE_CHOICE;
         } else {
             startBattle(currentstage);
@@ -637,7 +641,11 @@ void advanceStory() {
     } else if (ending) {
         n_storyEnding = false;
         n_storyIndex = 0;
-        n_page = PAGE_CHOICE;
+        if (n_storyReturnPage >= PAGE_MENU && n_storyReturnPage < PAGE_COUNT) {
+            n_page = n_storyReturnPage;
+        } else {
+            n_page = PAGE_CHOICE;
+        }
     } else {
         startBattle(currentstage);
     }
@@ -693,6 +701,7 @@ void chooseStage(int index) {
             currentstage = stageIndex;
             n_storyIndex = 0;
             n_storyEnding = false;
+            n_storyReturnPage = PAGE_CHOICE;
             n_page = PAGE_STORY;
         } else {
             startBattle(stageIndex);
@@ -712,6 +721,13 @@ void dismissMessage() {
     如果当前是商店或奖励弹窗，则回到 PAGE_CHOICE；
     如果当前是 Boss 通关弹窗，则回到 PAGE_MENU
 */
+    if (storyEndingPageCount(currentstage) > 0) {
+        n_storyEnding = true;
+        n_storyIndex = 0;
+        n_storyReturnPage = (n_messageBack >= PAGE_MENU && n_messageBack < PAGE_COUNT) ? n_messageBack : PAGE_MENU;
+        n_page = PAGE_STORY;
+        return;
+    }
     if (n_messageBack >= PAGE_MENU && n_messageBack < PAGE_COUNT) {
         n_page = n_messageBack;
     } else {
@@ -723,6 +739,7 @@ void continueaftervictory() {
     if (storyEndingPageCount(currentstage) > 0) {
         n_storyEnding = true;
         n_storyIndex = 0;
+        n_storyReturnPage = PAGE_CHOICE;
         n_page = PAGE_STORY;
     } else {
         n_storyEnding = false;

@@ -17,7 +17,7 @@ inline const int ENEMY_COUNT = 5; //怪物数量（暂定4个小怪+1个boss）
 inline const int HAND_COUNT = 8; //手牌上限（暂定八张）
 inline const int HAND_INIT = 8; //初始牌组（暂定八张）
 inline const int STAGE_COUNT = 15;
-inline const int STORY_PAGE_COUNT = 9;
+inline const int STORY_PAGE_COUNT = 10; // 单段剧情最多页数
 //枚举当前界面名称类型 0,1,2,3,4,5,6
 enum Page {
     PAGE_MENU = 0, //主菜单

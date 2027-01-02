@@ -1,2 +1,5 @@
-﻿  service.cpp
+﻿  main.cpp
+  service.cpp
+  view.cpp
+  正在生成代码...
   second-project.vcxproj -> D:\second-project\x64\Debug\second-project.exe
